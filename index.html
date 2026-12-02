@@ -33,6 +33,7 @@ main{max-width:880px;margin:auto;padding:14px 12px 40px}
 .k small{color:var(--mute);font-size:13px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
 .card h2{font-size:17px;margin:0 0 10px}
+.hd2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 4px}.hd2 h2{margin:0}.hd2 span{color:var(--mute);font-size:13px}
 .row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
 .row .g{flex:1}
@@ -109,7 +110,7 @@ const fd = s => { if(!s) return ''; const p=String(s).split('-'); return p.lengt
 const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const fm = s => { const p=String(s||'').split('-'); return p.length>=2 ? MES[+p[1]-1]+' '+p[0].slice(2) : s; };
 const st = { user:null, obras:[], obra:'', vista:null, tab:'resumen', rub:'', cm:'ARS', live:false, busy:false, err:'', flash:false, loaded:false };
-try{ const j=JSON.parse(localStorage.getItem('dibar.ui')||'{}'); st.obra=j.obra||''; st.tab=j.tab||'resumen'; }catch(_){}
+try{ const j=JSON.parse(localStorage.getItem('dibar.ui')||'{}'); st.obra=j.obra||''; st.tab=j.tab&&j.tab!=='rubros'?j.tab:'resumen'; }catch(_){}
 const saveUi = () => { try{ localStorage.setItem('dibar.ui', JSON.stringify({obra:st.obra, tab:st.tab})); }catch(_){} };
 
 // ---------- login (solo mail, sin verificación)
@@ -180,13 +181,13 @@ function vTip(){
   let seen=false; try{ seen = localStorage.getItem('dibar.tip')==='1'; }catch(_){}
   if(seen) return '';
   return `<div class="card guia" style="border-color:var(--acc)"><h2>¡Bienvenido/a!</h2><p style="margin:0 0 8px">Acá ves tu obra <b>en tiempo real</b>: cada pago, adicional o cambio que carga el estudio aparece solo.</p><ul>
-  <li><b>Resumen:</b> total, pagado, saldo y caja.</li><li><b>Rubros:</b> tocá uno para ver presupuesto, adicionales y pagos.</li><li><b>Modificaciones:</b> qué cambió desde el último envío.</li><li><b>Caja:</b> todos los movimientos.</li></ul>
+  <li><b>Resumen:</b> total, pagado, saldo y caja.</li><li><b>Rubros</b> (en el Resumen): tocá uno para ver presupuesto, adicionales y pagos.</li><li><b>Modificaciones:</b> qué cambió desde el último envío.</li><li><b>Caja:</b> todos los movimientos.</li></ul>
   <p class="mut" style="margin:8px 0">Para tenerla como app: iPhone → Compartir → Agregar a inicio. Android → menú ⋮ → Agregar a pantalla principal.</p>
   <button class="btn o" data-a="tipok">Entendido</button></div>`;
 }
 
 // ---------- vistas
-const TABS = [['resumen','Resumen'],['rubros','Rubros'],['mdp','Modificaciones'],['caja','Caja'],['idx','Dólar y CAC']];
+const TABS = [['resumen','Resumen'],['mdp','Modificaciones'],['caja','Caja'],['idx','Dólar y CAC']];
 function vHeader(V){
   const sel = st.obras.length>1 ? `<select id="os" aria-label="Obra">${st.obras.map(o=>`<option value="${esc(o.id)}"${o.id===st.obra?' selected':''}>${esc(o.nombre)}</option>`).join('')}</select>` : '';
   return `<header><div class="t"><div><img class="hd-logo" src="logo-blanco.png" alt="Pablo Dibar arquitectos" width="900" height="379"><h1>${esc(V?V.obra.nombre:'Mi obra')}</h1><small>${V&&V.obra.clientes?esc(V.obra.clientes):''}</small></div><div style="display:flex;gap:6px">${sel}<button data-a="salir">Salir</button></div></div></header>`
@@ -199,7 +200,7 @@ function liveLine(V){
 function vResumen(V){
   const K=V.kpi;
   let h = `<div class="kp"><div class="k"><span>Total presupuestado</span><b>${M(K.tot)}</b><small>${V.blue?'US$ '+f0(K.totUsd)+' al blue':''}</small></div><div class="k"><span>Pagado</span><b>${M(K.pag)}</b><small>${pc(K.pag/K.tot)} del total</small></div><div class="k"><span>Saldo por pagar</span><b class="${cl(K.sal)}">${M(K.sal)}</b><small>${pc(K.sal/K.tot)}</small></div><div class="k"><span>En caja hoy</span><b class="${cl(K.cajaArs)}">${M(K.cajaArs)}</b><small>${K.cajaUsd?M(K.cajaUsd,'USD'):'sin dólares'}</small></div></div>`;
-  h += `<div class="card"><h2>Rubros</h2>${V.rubros.map(rubRow).join('')}<div class="row"><div class="g"><b>TOTAL</b><small>Pagado ${M(K.pag)} · ${K.tot?Math.round(K.pag/K.tot*100):0}%</small></div><div class="r"><b>${M(K.tot)}</b><small>Saldo ${M(K.sal)}</small></div></div></div>`;
+  h += `<div class="card"><div class="hd2"><h2>Rubros</h2><span>Tocá un rubro para ver el detalle</span></div>${V.rubros.map(rubRow).join('')}<div class="row"><div class="g"><b>TOTAL</b><small>Pagado ${M(K.pag)} · ${K.tot?Math.round(K.pag/K.tot*100):0}%</small></div><div class="r"><b>${M(K.tot)}</b><small>Saldo ${M(K.sal)}</small></div></div></div>`;
   return h;
 }
 function rubRow(x){
@@ -208,7 +209,6 @@ function rubRow(x){
   const ad = x.adic ? ` · Adicionales ${hu?M(x.adic,'USD'):M(x.adic)}` : '';
   return `<div class="row click" data-rub="${esc(x.id)}"><div class="g"><b>${esc(x.nombre)}</b> ${chip}<small>Pagado ${pag} · ${x.pct}%${ad}</small><div class="bar"><i style="width:${Math.max(0,Math.min(100,x.pct))}%"></i></div></div><div class="r">${tot}<small class="${cl(hu?x.salU:x.sal)}">Saldo ${sal}</small></div></div>`;
 }
-function vRubros(V){ return `<div class="card"><h2>Rubros</h2><p class="sep" style="margin:0 0 4px">Tocá un rubro para ver el detalle.</p>${V.rubros.map(rubRow).join('')}</div>`; }
 function itTxt(a,mon){
   let t = esc(a.d||'');
   if(a.c!=null && a.p!=null) t += ` <span class="mut">(${f2(a.c).replace(/,00$/,'')}${a.u?' '+esc(a.u):''} × ${M(a.p,mon)})</span>`;
@@ -218,7 +218,7 @@ function itTxt(a,mon){
   return t;
 }
 function vRubro(V){
-  const x = V.rubros.find(r=>r.id===st.rub); if(!x) { st.rub=''; return vRubros(V); }
+  const x = V.rubros.find(r=>r.id===st.rub); if(!x) { st.rub=''; return vResumen(V); }
   const mon = x.cur, hu = x.hu;
   let h = `<button class="btn o" data-a="volver" style="margin-bottom:10px">← Volver</button>`;
   h += `<div class="kp"><div class="k"><span>Total</span><b>${hu?M(x.totU,'USD'):M(x.tot)}</b>${x.cur==='USD'&&!hu?`<small>US$ ${f2(x.totU)}</small>`:''}</div><div class="k"><span>Pagado</span><b>${hu?M(x.pagU,'USD'):M(x.pag)}</b><small>${x.pct}%</small></div><div class="k"><span>Saldo</span><b class="${cl(hu?x.salU:x.sal)}">${hu?M(x.salU,'USD'):M(x.sal)}</b>${x.cur==='USD'&&!hu?`<small>US$ ${f2(x.salU)} al blue $ ${f0(V.blue)}</small>`:''}</div></div>`;
@@ -267,7 +267,7 @@ function render(){
   if(!st.loaded) body = `<p class="sep">Cargando tu obra…</p>`;
   else if(!st.obras.length) body = `<div class="card"><h2>Todavía no tenés una obra asignada</h2><p class="mut">Entraste como <b>${esc(st.user.email)}</b>. Si es un error, avisale al estudio para que agregue este mail a tu obra.</p></div>`;
   else if(!V) body = `<p class="sep">Cargando tu obra…</p>`;
-  else body = liveLine(V) + (st.rub ? '' : vTip()) + (st.rub ? vRubro(V) : ({resumen:vResumen,rubros:vRubros,mdp:vMdp,caja:vCaja,idx:vIdx}[st.tab]||vResumen)(V));
+  else body = liveLine(V) + (st.rub ? '' : vTip()) + (st.rub ? vRubro(V) : ({resumen:vResumen,mdp:vMdp,caja:vCaja,idx:vIdx}[st.tab]||vResumen)(V));
   const y = window.scrollY;
   app.innerHTML = vHeader(V) + `<main class="${st.flash?'flash':''}">${body}</main>`;
   st.flash = false; window.scrollTo(0, y);
