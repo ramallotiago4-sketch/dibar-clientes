@@ -54,6 +54,35 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .seg button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:8px;min-height:44px;font:600 15px inherit}
 .seg button.on{background:var(--accs);color:var(--acc);border-color:var(--acc)}
 .guia ol,.guia ul{margin:0;padding-left:20px}.guia li{margin:6px 0}.login .guia{margin-top:18px}
+.lg{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:calc(28px + env(safe-area-inset-top)) 16px 28px;
+ background:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px) 0 0/28px 28px,radial-gradient(120% 80% at 85% 0%,#2a4590 0%,transparent 60%),#14275C;color:#fff}
+.lg-in{width:100%;max-width:420px}
+.lg-brand{display:flex;align-items:center;gap:12px;margin:0 0 22px 4px}
+.lg-mark{width:44px;height:44px;border-radius:12px;background:#fff;color:#14275C;display:grid;place-items:center;font:800 24px/1 Georgia,"Times New Roman",serif;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.lg-brand b{display:block;font-size:20px;letter-spacing:.02em;line-height:1.1}.lg-brand small{opacity:.75;font-size:13px}
+.lg-card{background:var(--card);color:var(--ink);border-radius:22px;padding:26px 22px 20px;box-shadow:0 24px 60px rgba(4,10,30,.45)}
+.lg-card h1{font-size:clamp(26px,7vw,32px);line-height:1.08;margin:0 0 8px;text-wrap:balance}
+.lg-sub{color:var(--mute);margin:0 0 20px;font-size:15px}
+.lg-lab{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:0 0 6px}
+.lg-field{position:relative}.lg-field svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;fill:var(--mute)}
+.lg-field input{padding-left:44px;min-height:54px;border-radius:14px;font-size:17px;border:1.5px solid var(--line);transition:border-color .15s}
+.lg-field input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px var(--accs)}
+.lg-err{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#fde3e4;color:#a5141a;font-size:14px}
+.lg-btn{margin-top:14px;width:100%;min-height:54px;border:0;border-radius:14px;background:#14275C;color:#fff;font:700 17px inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .1s,background .15s}
+.lg-btn:hover{background:#1c3478}.lg-btn:active{transform:scale(.985)}.lg-btn:disabled{opacity:.75;cursor:default}
+.lg-btn:focus-visible{outline:3px solid #8fa6ff;outline-offset:2px}
+.spin{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.lg-steps{list-style:none;margin:22px 0 0;padding:18px 0 0;border-top:1px solid var(--line);display:grid;gap:12px}
+.lg-steps li{display:flex;gap:12px;align-items:flex-start}
+.lg-steps span{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accs);color:var(--acc);display:grid;place-items:center;font:700 14px inherit}
+.lg-steps b{display:block;font-size:15px}.lg-steps small{color:var(--mute);font-size:13px}
+.lg-more{margin:16px 4px 0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:0 14px}
+.lg-more summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:600;font-size:15px;list-style:none}
+.lg-more summary::-webkit-details-marker{display:none}.lg-more summary::after{content:"+";margin-left:auto;font-size:20px;opacity:.7}.lg-more[open] summary::after{content:"−"}
+.lg-more p{margin:0 0 12px;font-size:14px;opacity:.9}.lg-more .mut{color:rgba(255,255,255,.65)}
+.lg-foot{text-align:center;font-size:13px;opacity:.7;margin:18px 8px 0}
+@media (prefers-color-scheme:dark){.lg{background-color:#0b1430}.lg-btn{background:#3d5bc4}.lg-btn:hover{background:#4a68d2}.lg-err{background:#3a1416;color:#ff9a9e}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}.lg-btn{transition:none}}
 .live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);margin:0 0 10px}
 .live i{width:8px;height:8px;border-radius:50%;background:var(--mute)}.live.on i{background:#3ccf7f}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -61,7 +90,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;b
 </style>
 </head>
 <body>
-<div id="app"><div class="login"><p>Cargando…</p></div></div>
+<div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 {
@@ -82,18 +111,30 @@ const saveUi = () => { try{ localStorage.setItem('dibar.ui', JSON.stringify({obr
 
 // ---------- login (solo mail, sin verificación)
 function vLogin(){
-  return `<div class="login"><h1>Mi obra</h1><p>Estudio DIBAR · Ingresá con el mail que nos diste para ver tu obra en tiempo real.</p>
-  <form id="lf"><input id="lm" type="email" inputmode="email" autocomplete="email" placeholder="tu@mail.com" required><div style="height:10px"></div><button class="btn" type="submit">${st.busy?'Entrando…':'Entrar'}</button></form>
-  ${st.err ? `<p class="neg">${esc(st.err)}</p>` : ''}
-  <div class="card guia"><h2>Cómo entrar</h2><ol>
-  <li>Escribí el mail que le diste al estudio y tocá <b>Entrar</b>.</li>
-  <li>Listo: ves tu obra. El mail queda guardado en este celular o compu, así que las próximas veces entrás directo.</li></ol>
-  <h2 style="margin-top:14px">Consejos</h2><ul>
-  <li><b>Tenela como app en el celular:</b> en iPhone, desde Safari tocá Compartir → <b>Agregar a inicio</b>. En Android, desde Chrome tocá el menú ⋮ → <b>Agregar a pantalla principal</b>.</li>
-  <li><b>¿No te deja entrar?</b> Escribinos al estudio para que revisemos qué mail tenés cargado.</li></ul></div></div>`;
+  const steps=[['Escribí tu mail','El mismo que le diste al estudio.'],['Tocá Entrar','Ves tu obra al instante.'],['Queda guardado','La próxima vez entrás directo.']];
+  return `<div class="lg"><div class="lg-in">
+  <div class="lg-brand"><span class="lg-mark">D</span><div><b>DIBAR</b><small>Pablo Dibar arquitectos</small></div></div>
+  <div class="lg-card">
+    <h1>Seguí tu obra en tiempo real</h1>
+    <p class="lg-sub">Pagos, adicionales, saldos y caja, actualizados al momento en que el estudio los carga.</p>
+    <form id="lf" novalidate>
+      <label for="lm" class="lg-lab">Tu mail</label>
+      <div class="lg-field"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-11Zm2 .3v.2l7 4.6 7-4.6v-.2a.8.8 0 0 0-.5-.8h-13a.8.8 0 0 0-.5.8Zm14 2.6-6.4 4.2a1.1 1.1 0 0 1-1.2 0L5 9.4v8.1c0 .3.2.5.5.5h13c.3 0 .5-.2.5-.5V9.4Z"/></svg>
+      <input id="lm" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="nombre@mail.com" value="${esc(st.lastMail||'')}" required></div>
+      ${st.err ? `<div class="lg-err" role="alert">${esc(st.err)}</div>` : ''}
+      <button class="lg-btn" type="submit" ${st.busy?'disabled':''}>${st.busy?'<span class="spin"></span>Entrando…':'Entrar <span aria-hidden="true">→</span>'}</button>
+    </form>
+    <ol class="lg-steps">${steps.map((s,i)=>`<li><span>${i+1}</span><div><b>${s[0]}</b><small>${s[1]}</small></div></li>`).join('')}</ol>
+  </div>
+  <details class="lg-more"><summary>Tenela como app en tu celular</summary>
+    <p><b>iPhone:</b> abrí este link en Safari, tocá Compartir y elegí <b>Agregar a inicio</b>.</p>
+    <p><b>Android:</b> abrí este link en Chrome, tocá el menú ⋮ y elegí <b>Agregar a pantalla principal</b>.</p>
+    <p class="mut">La primera vez que la abras desde el ícono te pide el mail una vez más.</p></details>
+  <p class="lg-foot">¿No podés entrar? Escribinos al estudio y revisamos qué mail tenés cargado.</p>
+  </div></div>`;
 }
 async function login(mail){
-  st.err=''; st.busy=true; render();
+  st.err=''; st.busy=true; st.lastMail=mail; render();
   const { data, error } = await SB.rpc('mis_obras', { p_email: mail });
   st.busy=false;
   if(error){ st.err='No pudimos conectarnos. Probá de nuevo en un momento.'; render(); return; }
