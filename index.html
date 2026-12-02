@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#14275C">
+<title>DIBAR · Mi obra</title>
+<style>
+:root{--bg:#F6F7F9;--card:#fff;--ink:#111;--mute:#6B6B70;--line:#E4E5E8;--acc:#14275C;--accs:#DDE3F3;--ok:#2f8f5b;--bad:#D91E24;--usd:#1f6f50;--cac:#7a4b00}
+@media (prefers-color-scheme:dark){:root{--bg:#0B0B0C;--card:#1A1A1C;--ink:#fff;--mute:#A0A0A8;--line:#2E2E33;--acc:#5A78D6;--accs:#22284a;--ok:#4cc27f;--bad:#ff5a5f;--usd:#5fcf9f;--cac:#f0b45a}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+header{background:var(--acc);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px}
+header .t{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:880px;margin:auto}
+header h1{font-size:22px;line-height:1.1;margin:0}
+header small{opacity:.8;font-size:13px;display:block;margin-top:2px}
+header button,header select{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:8px;padding:8px 10px;font:14px inherit;min-height:40px}
+header select option{color:#111}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+.tabs button{flex:none;border:0;background:transparent;color:var(--mute);font:600 15px inherit;padding:10px 12px;border-radius:8px;min-height:44px;cursor:pointer}
+.tabs button.on{background:var(--accs);color:var(--acc)}
+main{max-width:880px;margin:auto;padding:14px 12px 40px}
+.kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+@media(min-width:700px){.kp{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.k{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.k span{display:block;color:var(--mute);font-size:13px}
+.k b{display:block;font-size:clamp(18px,4.6vw,22px);white-space:nowrap;margin-top:2px}
+.k small{color:var(--mute);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{font-size:17px;margin:0 0 10px}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .g{flex:1}
+.row .g small{display:block;color:var(--mute);font-size:13px}
+.row .r{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.row .r small{display:block;color:var(--mute);font-size:12px}
+.click{cursor:pointer}.click:hover{background:var(--accs)}
+.chip{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;margin-left:4px;vertical-align:1px}
+.chip.cac{background:#fbf0d9;color:#7a4b00}.chip.usd{background:#e0f3e8;color:#1f6f50}
+.neg{color:var(--bad)}.pos{color:var(--ok)}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.sep{color:var(--mute);font-size:14px;padding:6px 0}
+.mut{color:var(--mute)}
+.btn{display:inline-block;background:var(--acc);color:#fff;border:0;border-radius:10px;padding:12px 16px;font:600 16px inherit;min-height:48px;cursor:pointer;width:100%}
+.btn.o{background:transparent;color:var(--acc);border:1px solid var(--line);width:auto;min-height:40px;padding:8px 12px;font-size:14px}
+input{width:100%;font:16px inherit;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:48px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.login{max-width:420px;margin:8vh auto;padding:0 16px}
+.login h1{font-size:30px;line-height:1.1;margin:0 0 8px}
+.login p{color:var(--mute)}
+.seg{display:flex;gap:6px;margin-bottom:10px}
+.seg button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:8px;min-height:44px;font:600 15px inherit}
+.seg button.on{background:var(--accs);color:var(--acc);border-color:var(--acc)}
+.guia ol,.guia ul{margin:0;padding-left:20px}.guia li{margin:6px 0}.login .guia{margin-top:18px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);margin:0 0 10px}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--mute)}.live.on i{background:#3ccf7f}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:no-preference){.flash{animation:fl 1.4s}@keyframes fl{from{background:var(--accs)}to{background:transparent}}}
+</style>
+</head>
+<body>
+<div id="app"><div class="login"><p>Cargando…</p></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const SB = supabase.createClient("https://vlrpzqrntbtfcnctaztx.supabase.co","sb_publishable_7xcF9HgJKp2SHRjCz4h49w_SO_mV2z0");
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f0 = n => (Math.round(n)||0).toLocaleString('es-AR');
+const f2 = n => (Math.round(n*100)/100||0).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const M = (n,mon) => mon==='USD' ? 'US$ '+f2(n) : '$ '+f0(n);
+const pc = x => isFinite(x) ? (x*100).toLocaleString('es-AR',{maximumFractionDigits:1})+'%' : '—';
+const cl = n => n<-0.5?' neg':'';
+const fd = s => { if(!s) return ''; const p=String(s).split('-'); return p.length===3 ? p[2]+'/'+p[1]+'/'+p[0].slice(2) : s; };
+const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const fm = s => { const p=String(s||'').split('-'); return p.length>=2 ? MES[+p[1]-1]+' '+p[0].slice(2) : s; };
+const st = { user:null, obras:[], obra:'', vista:null, tab:'resumen', rub:'', cm:'ARS', live:false, busy:false, err:'', flash:false, loaded:false };
+try{ const j=JSON.parse(localStorage.getItem('dibar.ui')||'{}'); st.obra=j.obra||''; st.tab=j.tab||'resumen'; }catch(_){}
+const saveUi = () => { try{ localStorage.setItem('dibar.ui', JSON.stringify({obra:st.obra, tab:st.tab})); }catch(_){} };
+
+// ---------- login (solo mail, sin verificación)
+function vLogin(){
+  return `<div class="login"><h1>Mi obra</h1><p>Estudio DIBAR · Ingresá con el mail que nos diste para ver tu obra en tiempo real.</p>
+  <form id="lf"><input id="lm" type="email" inputmode="email" autocomplete="email" placeholder="tu@mail.com" required><div style="height:10px"></div><button class="btn" type="submit">${st.busy?'Entrando…':'Entrar'}</button></form>
+  ${st.err ? `<p class="neg">${esc(st.err)}</p>` : ''}
+  <div class="card guia"><h2>Cómo entrar</h2><ol>
+  <li>Escribí el mail que le diste al estudio y tocá <b>Entrar</b>.</li>
+  <li>Listo: ves tu obra. El mail queda guardado en este celular o compu, así que las próximas veces entrás directo.</li></ol>
+  <h2 style="margin-top:14px">Consejos</h2><ul>
+  <li><b>Tenela como app en el celular:</b> en iPhone, desde Safari tocá Compartir → <b>Agregar a inicio</b>. En Android, desde Chrome tocá el menú ⋮ → <b>Agregar a pantalla principal</b>.</li>
+  <li><b>¿No te deja entrar?</b> Escribinos al estudio para que revisemos qué mail tenés cargado.</li></ul></div></div>`;
+}
+async function login(mail){
+  st.err=''; st.busy=true; render();
+  const { data, error } = await SB.rpc('mis_obras', { p_email: mail });
+  st.busy=false;
+  if(error){ st.err='No pudimos conectarnos. Probá de nuevo en un momento.'; render(); return; }
+  if(!data || !data.length){ st.err='Ese mail no tiene una obra asignada. Revisá que esté bien escrito o escribinos al estudio.'; render(); return; }
+  st.user={email:mail}; try{ localStorage.setItem('dibar.mail', mail); }catch(_){}
+  aplicarObras(data); await cargarVista();
+}
+function salir(){ try{ localStorage.removeItem('dibar.mail'); }catch(_){} st.loaded=false; st.user=null; st.obras=[]; st.vista=null; st.err=''; render(); }
+
+// ---------- datos (consulta cada pocos segundos si hubo cambios)
+function aplicarObras(data){
+  st.loaded = true;
+  st.obras = data || [];
+  if(!st.obras.find(o => o.id===st.obra)) st.obra = st.obras[0] ? st.obras[0].id : '';
+}
+async function cargarVista(){
+  if(!st.obra || !st.user){ render(); return; }
+  const { data, error } = await SB.rpc('vista_de', { p_email: st.user.email, p_obra: st.obra });
+  if(error){ st.live=false; render(); return; }
+  const prev = st.vista && st.vista._ts;
+  st.vista = data || null; st.live = true;
+  if(prev && st.vista && st.vista._ts !== prev) st.flash = true;
+  render();
+}
+async function chequear(){
+  if(!st.user || document.hidden) return;
+  const { data, error } = await SB.rpc('mis_obras', { p_email: st.user.email });
+  if(error){ st.live=false; const e=$('#live'); if(e) e.className='live'; return; }
+  if(!data || !data.length){ salir(); return; }
+  const ids = (st.obras||[]).map(o=>o.id).join(), nids = data.map(o=>o.id).join();
+  const cur = data.find(o=>o.id===st.obra), ts = cur && cur.actualizado;
+  aplicarObras(data);
+  if(ids!==nids || !st.vista || !cur || new Date(ts).getTime() !== new Date(st.vista._ts).getTime()) await cargarVista();
+  else if(!st.live){ st.live=true; const e=$('#live'); if(e) e.className='live on'; }
+}
+setInterval(chequear, 5000);
+document.addEventListener('visibilitychange', () => { if(!document.hidden) chequear(); });
+
+function vTip(){
+  let seen=false; try{ seen = localStorage.getItem('dibar.tip')==='1'; }catch(_){}
+  if(seen) return '';
+  return `<div class="card guia" style="border-color:var(--acc)"><h2>¡Bienvenido/a!</h2><p style="margin:0 0 8px">Acá ves tu obra <b>en tiempo real</b>: cada pago, adicional o cambio que carga el estudio aparece solo.</p><ul>
+  <li><b>Resumen:</b> total, pagado, saldo y caja.</li><li><b>Rubros:</b> tocá uno para ver presupuesto, adicionales y pagos.</li><li><b>Modificaciones:</b> qué cambió desde el último envío.</li><li><b>Caja:</b> todos los movimientos.</li></ul>
+  <p class="mut" style="margin:8px 0">Para tenerla como app: iPhone → Compartir → Agregar a inicio. Android → menú ⋮ → Agregar a pantalla principal.</p>
+  <button class="btn o" data-a="tipok">Entendido</button></div>`;
+}
+
+// ---------- vistas
+const TABS = [['resumen','Resumen'],['rubros','Rubros'],['mdp','Modificaciones'],['caja','Caja'],['idx','Dólar y CAC']];
+function vHeader(V){
+  const sel = st.obras.length>1 ? `<select id="os" aria-label="Obra">${st.obras.map(o=>`<option value="${esc(o.id)}"${o.id===st.obra?' selected':''}>${esc(o.nombre)}</option>`).join('')}</select>` : '';
+  return `<header><div class="t"><div><h1>${esc(V?V.obra.nombre:'Mi obra')}</h1><small>${V&&V.obra.clientes?esc(V.obra.clientes)+' · ':''}Estudio DIBAR</small></div><div style="display:flex;gap:6px">${sel}<button data-a="salir">Salir</button></div></div></header>`
+    + `<nav class="tabs">${TABS.filter(t=>t[0]!=='idx'||V).map(t=>`<button data-tab="${t[0]}" class="${st.tab===t[0]&&!st.rub?'on':''}">${t[1]}</button>`).join('')}</nav>`;
+}
+function liveLine(V){
+  const t = V && V._ts ? new Date(V._ts) : null;
+  return `<div id="live" class="live${st.live?' on':''}"><i></i>${st.live?'En vivo':'Reconectando…'}${t?' · actualizado '+t.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit'})+' '+t.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}):''}</div>`;
+}
+function vResumen(V){
+  const K=V.kpi;
+  let h = `<div class="kp"><div class="k"><span>Total presupuestado</span><b>${M(K.tot)}</b><small>${V.blue?'US$ '+f0(K.totUsd)+' al blue':''}</small></div><div class="k"><span>Pagado</span><b>${M(K.pag)}</b><small>${pc(K.pag/K.tot)} del total</small></div><div class="k"><span>Saldo por pagar</span><b class="${cl(K.sal)}">${M(K.sal)}</b><small>${pc(K.sal/K.tot)}</small></div><div class="k"><span>En caja hoy</span><b class="${cl(K.cajaArs)}">${M(K.cajaArs)}</b><small>${K.cajaUsd?M(K.cajaUsd,'USD'):'sin dólares'}</small></div></div>`;
+  h += `<div class="card"><h2>Rubros</h2>${V.rubros.map(rubRow).join('')}<div class="row"><div class="g"><b>TOTAL</b><small>Pagado ${M(K.pag)} · ${K.tot?Math.round(K.pag/K.tot*100):0}%</small></div><div class="r"><b>${M(K.tot)}</b><small>Saldo ${M(K.sal)}</small></div></div></div>`;
+  return h;
+}
+function rubRow(x){
+  const hu=x.hu, tot=hu?M(x.totU,'USD'):M(x.tot), sal=hu?M(x.salU,'USD'):M(x.sal), pag=hu?M(x.pagU,'USD'):M(x.pag);
+  const chip = x.tipo==='cac'?'<span class="chip cac">CAC</span>':x.tipo==='usd'?'<span class="chip usd">US$</span>':'';
+  const ad = x.adic ? ` · Adicionales ${hu?M(x.adic,'USD'):M(x.adic)}` : '';
+  return `<div class="row click" data-rub="${esc(x.id)}"><div class="g"><b>${esc(x.nombre)}</b> ${chip}<small>Pagado ${pag} · ${x.pct}%${ad}</small><div class="bar"><i style="width:${Math.max(0,Math.min(100,x.pct))}%"></i></div></div><div class="r">${tot}<small class="${cl(hu?x.salU:x.sal)}">Saldo ${sal}</small></div></div>`;
+}
+function vRubros(V){ return `<div class="card"><h2>Rubros</h2><p class="sep" style="margin:0 0 4px">Tocá un rubro para ver el detalle.</p>${V.rubros.map(rubRow).join('')}</div>`; }
+function itTxt(a,mon){
+  let t = esc(a.d||'');
+  if(a.c!=null && a.p!=null) t += ` <span class="mut">(${f2(a.c).replace(/,00$/,'')}${a.u?' '+esc(a.u):''} × ${M(a.p,mon)})</span>`;
+  if(a.e) t += ' <span class="mut">(estimado)</span>';
+  else if(a.est!=null && Math.abs(a.est-a.m)>0.5) t += ` <span class="mut">(estimado ${M(a.est,mon)} → real ${M(a.m,mon)})</span>`;
+  if(a.nh) t += ' <span class="mut">(no afecta honorarios)</span>';
+  return t;
+}
+function vRubro(V){
+  const x = V.rubros.find(r=>r.id===st.rub); if(!x) { st.rub=''; return vRubros(V); }
+  const mon = x.cur, hu = x.hu;
+  let h = `<button class="btn o" data-a="volver" style="margin-bottom:10px">← Volver</button>`;
+  h += `<div class="kp"><div class="k"><span>Total</span><b>${hu?M(x.totU,'USD'):M(x.tot)}</b>${x.cur==='USD'&&!hu?`<small>US$ ${f2(x.totU)}</small>`:''}</div><div class="k"><span>Pagado</span><b>${hu?M(x.pagU,'USD'):M(x.pag)}</b><small>${x.pct}%</small></div><div class="k"><span>Saldo</span><b class="${cl(hu?x.salU:x.sal)}">${hu?M(x.salU,'USD'):M(x.sal)}</b>${x.cur==='USD'&&!hu?`<small>US$ ${f2(x.salU)} al blue $ ${f0(V.blue)}</small>`:''}</div></div>`;
+  h += `<div class="card"><h2>${esc(x.nombre)} ${x.tipo==='cac'?'<span class="chip cac">CAC</span>':x.tipo==='usd'?'<span class="chip usd">US$</span>':''}</h2>`;
+  if(x.auto) h += `<p class="sep" style="margin:0">${String(x.auto.p).replace('.',',')}% ${x.auto.k==='adic'?'del total de adicionales de la obra':'del total de la obra'}${x.auto.fz?' · Congelado':' · se recalcula solo'}${esc(V.honNo||'')}</p>`;
+  h += '</div>';
+  if(x.det.length) h += `<div class="card"><h2>Presupuesto</h2>${x.det.map(a=>`<div class="row"><div class="g">${itTxt(a,mon)||esc(x.nombre)}<small>${a.f?fd(a.f):''}</small></div><div class="r">${M(a.m,mon)}${a.pg!=null?`<small>${a.pg>=a.m-0.5?'pagado':'saldo '+M(a.m-a.pg,mon)}</small>`:''}</div></div>`).join('')}</div>`;
+  else if(!x.auto && x.base) h += `<div class="card"><h2>Presupuesto</h2><div class="row"><div class="g">Presupuesto inicial</div><div class="r">${M(x.base,mon)}</div></div></div>`;
+  if(x.ad.length) h += `<div class="card"><h2>${x.auto?'Ajustes':'Adicionales'}</h2>${x.ad.map(a=>`<div class="row"><div class="g">${itTxt(a,mon)||'Adicional'}<small>${a.f?fd(a.f):''}</small></div><div class="r${a.m<0?' pos':''}">${M(a.m,mon)}</div></div>`).join('')}</div>`;
+  if(x.quit.length) h += `<div class="card"><h2>Trabajos quitados</h2>${x.quit.map(a=>`<div class="row"><div class="g">${esc(a.d)} <span class="mut">— se quita, no se hace</span><small>${a.f?fd(a.f):''}</small></div><div class="r pos">−${M(Math.abs(a.m),mon)}</div></div>`).join('')}</div>`;
+  if(x.aj.length) h += `<div class="card"><h2>Ajustes por índice CAC</h2>${x.aj.map(a=>`<div class="row"><div class="g">CAC ${fm(a.mes)} (${String(a.pct).replace('.',',')}%)<small>sobre ${M(a.base||0)}</small></div><div class="r">${M(a.monto)}</div></div>`).join('')}</div>`;
+  h += `<div class="card"><h2>Pagos</h2>${x.pagos.length ? x.pagos.map(p=>`<div class="row"><div class="g">${fd(p.f)}${p.k==='dir'?' · <span class="mut">Transferencia directa</span>':''}<small>${p.rec?'Recibo '+esc(p.rec):''}${p.tc?(p.rec?' · ':'')+'TC '+f0(p.tc):''}</small></div><div class="r">${M(p.m,p.mon)}</div></div>`).join('') : '<p class="sep">Sin pagos todavía.</p>'}</div>`;
+  return h;
+}
+function vMdp(V){
+  const D=V.mdp;
+  let h = `<div class="card"><h2>Modificaciones del período</h2>${D.cierre?`<p class="sep" style="margin:0">Desde el último envío (${fd(D.cierre)})</p>`:''}
+  <div class="row"><div class="g">Total anterior</div><div class="r">${D.ant?M(D.ant):'—'}</div></div>
+  <div class="row"><div class="g">Total actual</div><div class="r">${M(D.act)}</div></div>
+  <div class="row"><div class="g"><b>Diferencia</b></div><div class="r"><b class="${D.dif>0.5?'neg':D.dif<-0.5?'pos':''}">${M(D.dif)}</b></div></div></div>`;
+  h += `<div class="card"><h2>Detalle por rubro</h2>${D.rubros.length ? D.rubros.map(m=>`<div class="row"><div class="g"><b>${esc(m.nombre)}</b><small>${m.it.map(i=>(i.f?fd(i.f)+' · ':'')+esc(i.t)+(m.it.length>1?' · <b>'+M(i.m)+'</b>':'')).join('<br>')}</small></div><div class="r ${m.mod>0.005?'neg':m.mod<-0.005?'pos':''}">${M(m.mod)}</div></div>`).join('') : '<p class="sep">Sin modificaciones desde el último envío.</p>'}</div>`;
+  return h;
+}
+function vCaja(V){
+  const K=V.kpi, mon=st.cm;
+  let h = `<div class="kp"><div class="k"><span>Caja pesos</span><b class="${cl(K.cajaArs)}">${M(K.cajaArs)}</b></div><div class="k"><span>Caja dólares</span><b class="${cl(K.cajaUsd)}">${M(K.cajaUsd,'USD')}</b></div></div>`;
+  h += `<div class="seg"><button data-cm="ARS" class="${mon==='ARS'?'on':''}">Pesos</button><button data-cm="USD" class="${mon==='USD'?'on':''}">Dólares</button></div>`;
+  const L = V.movs.filter(m=>m.mon===mon);
+  h += `<div class="card">${L.length ? L.slice(0,300).map(m=>{const e=m.ent,s=m.sal;const amt=e&&s?`<span class="mut">↔ ${M(e,mon)}</span>`:e?`<b class="pos">+${M(e,mon)}</b>`:`<b class="neg">−${M(s,mon)}</b>`;
+    return `<div class="row"><div class="g"><small>${fd(m.f)} · ${esc(m.kl)}${m.tc?' · TC '+f0(m.tc):''}${m.rec?' · Recibo '+esc(m.rec):''}</small><b>${esc(m.rubro||m.nota||(m.k==='ing'?'Depósito':m.k==='cmb'?'Compra de dólares':'—'))}</b>${m.rubro&&m.nota?`<small>${esc(m.nota)}</small>`:''}</div><div class="r">${amt}</div></div>`}).join('') : '<p class="sep">Sin movimientos.</p>'}</div>`;
+  return h;
+}
+function vIdx(V){
+  const I=V.idx;
+  let h = `<div class="kp"><div class="k"><span>Dólar blue</span><b>$ ${f2(V.blueDia?V.blueDia.v:V.blue)}</b><small>${V.blueDia?fd(V.blueDia.f):''}</small></div>${V.obra.cac&&I.cac[0]?`<div class="k"><span>Último CAC</span><b>${String(I.cac[0].pct).replace('.',',')}%</b><small>${fm(I.cac[0].mes)}</small></div>`:''}</div>`;
+  const ms = {}; I.blue.forEach(b=>ms[b.mes]=Object.assign(ms[b.mes]||{},{b:b.val})); I.cac.forEach(c=>ms[c.mes]=Object.assign(ms[c.mes]||{},{c:c.pct}));
+  const ks = Object.keys(ms).sort().reverse();
+  h += `<div class="card"><h2>Registro mensual</h2><table><tr><th>Mes</th><th class="n">Blue promedio</th>${V.obra.cac?'<th class="n">CAC</th>':''}</tr>${ks.map(k=>`<tr><td>${fm(k)}</td><td class="n">${ms[k].b?f2(ms[k].b):'—'}</td>${V.obra.cac?`<td class="n">${ms[k].c!=null?String(ms[k].c).replace('.',',')+'%':'—'}</td>`:''}</tr>`).join('')}</table></div>`;
+  return h;
+}
+function render(){
+  const app = $('#app');
+  if(!st.user){ app.innerHTML = vLogin(); return; }
+  const V = st.vista;
+  let body;
+  if(!st.loaded) body = `<p class="sep">Cargando tu obra…</p>`;
+  else if(!st.obras.length) body = `<div class="card"><h2>Todavía no tenés una obra asignada</h2><p class="mut">Entraste como <b>${esc(st.user.email)}</b>. Si es un error, avisale al estudio para que agregue este mail a tu obra.</p></div>`;
+  else if(!V) body = `<p class="sep">Cargando tu obra…</p>`;
+  else body = liveLine(V) + (st.rub ? '' : vTip()) + (st.rub ? vRubro(V) : ({resumen:vResumen,rubros:vRubros,mdp:vMdp,caja:vCaja,idx:vIdx}[st.tab]||vResumen)(V));
+  const y = window.scrollY;
+  app.innerHTML = vHeader(V) + `<main class="${st.flash?'flash':''}">${body}</main>`;
+  st.flash = false; window.scrollTo(0, y);
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a],[data-tab],[data-rub],[data-cm]'); if(!t) return;
+  if(t.dataset.tab){ st.tab=t.dataset.tab; st.rub=''; saveUi(); render(); window.scrollTo(0,0); }
+  else if(t.dataset.rub){ st.rub=t.dataset.rub; render(); window.scrollTo(0,0); }
+  else if(t.dataset.cm){ st.cm=t.dataset.cm; render(); }
+  else if(t.dataset.a==='volver'){ st.rub=''; render(); }
+  else if(t.dataset.a==='tipok'){ try{ localStorage.setItem('dibar.tip','1'); }catch(_){} render(); }
+  else if(t.dataset.a==='salir'){ salir(); }
+});
+document.addEventListener('change', e => { if(e.target.id==='os'){ st.obra=e.target.value; st.rub=''; st.vista=null; saveUi(); render(); cargarVista(); } });
+document.addEventListener('submit', e => { if(e.target.id==='lf'){ e.preventDefault(); const m=$('#lm').value.trim().toLowerCase(); if(m) login(m); } });
+
+{ let m=''; try{ m=localStorage.getItem('dibar.mail')||''; }catch(_){} if(m){ st.user={email:m}; render(); chequear(); } else render(); }
+}
+</script>
+</body>
+</html>
