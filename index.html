@@ -6,6 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#14275C">
+<link rel="apple-touch-icon" href="icono.png">
+<link rel="icon" type="image/png" href="icono.png">
 <title>DIBAR · Mi obra</title>
 <style>
 :root{--bg:#F6F7F9;--card:#fff;--ink:#111;--mute:#6B6B70;--line:#E4E5E8;--acc:#14275C;--accs:#DDE3F3;--ok:#2f8f5b;--bad:#D91E24;--usd:#1f6f50;--cac:#7a4b00}
@@ -15,6 +17,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-app
 header{background:var(--acc);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px}
 header .t{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:880px;margin:auto}
 header h1{font-size:22px;line-height:1.1;margin:0}
+.hd-logo{display:block;height:30px;width:auto;margin:0 0 8px;opacity:.95}
 header small{opacity:.8;font-size:13px;display:block;margin-top:2px}
 header button,header select{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:8px;padding:8px 10px;font:14px inherit;min-height:40px}
 header select option{color:#111}
@@ -57,7 +60,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .lg{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:calc(28px + env(safe-area-inset-top)) 16px 28px;
  background:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px) 0 0/28px 28px,radial-gradient(120% 80% at 85% 0%,#2a4590 0%,transparent 60%),#14275C;color:#fff}
 .lg-in{width:100%;max-width:420px}
-.lg-brand{display:flex;align-items:center;gap:12px;margin:0 0 22px 4px}
+.lg-brand{display:flex;justify-content:center;margin:0 0 22px}.lg-brand img{width:min(230px,62vw);height:auto;filter:drop-shadow(0 4px 14px rgba(0,0,0,.25))}
 .lg-mark{width:44px;height:44px;border-radius:12px;background:#fff;color:#14275C;display:grid;place-items:center;font:800 24px/1 Georgia,"Times New Roman",serif;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .lg-brand b{display:block;font-size:20px;letter-spacing:.02em;line-height:1.1}.lg-brand small{opacity:.75;font-size:13px}
 .lg-card{background:var(--card);color:var(--ink);border-radius:22px;padding:26px 22px 20px;box-shadow:0 24px 60px rgba(4,10,30,.45)}
@@ -113,7 +116,7 @@ const saveUi = () => { try{ localStorage.setItem('dibar.ui', JSON.stringify({obr
 function vLogin(){
   const steps=[['Escribí tu mail','El mismo que le diste al estudio.'],['Tocá Entrar','Ves tu obra al instante.'],['Queda guardado','La próxima vez entrás directo.']];
   return `<div class="lg"><div class="lg-in">
-  <div class="lg-brand"><span class="lg-mark">D</span><div><b>DIBAR</b><small>Pablo Dibar arquitectos</small></div></div>
+  <div class="lg-brand"><img src="logo-blanco.png" alt="Pablo Dibar arquitectos" width="900" height="379"></div>
   <div class="lg-card">
     <h1>Seguí tu obra en tiempo real</h1>
     <p class="lg-sub">Pagos, adicionales, saldos y caja, actualizados al momento en que el estudio los carga.</p>
@@ -186,7 +189,7 @@ function vTip(){
 const TABS = [['resumen','Resumen'],['rubros','Rubros'],['mdp','Modificaciones'],['caja','Caja'],['idx','Dólar y CAC']];
 function vHeader(V){
   const sel = st.obras.length>1 ? `<select id="os" aria-label="Obra">${st.obras.map(o=>`<option value="${esc(o.id)}"${o.id===st.obra?' selected':''}>${esc(o.nombre)}</option>`).join('')}</select>` : '';
-  return `<header><div class="t"><div><h1>${esc(V?V.obra.nombre:'Mi obra')}</h1><small>${V&&V.obra.clientes?esc(V.obra.clientes)+' · ':''}Estudio DIBAR</small></div><div style="display:flex;gap:6px">${sel}<button data-a="salir">Salir</button></div></div></header>`
+  return `<header><div class="t"><div><img class="hd-logo" src="logo-blanco.png" alt="Pablo Dibar arquitectos" width="900" height="379"><h1>${esc(V?V.obra.nombre:'Mi obra')}</h1><small>${V&&V.obra.clientes?esc(V.obra.clientes):''}</small></div><div style="display:flex;gap:6px">${sel}<button data-a="salir">Salir</button></div></div></header>`
     + `<nav class="tabs">${TABS.filter(t=>t[0]!=='idx'||V).map(t=>`<button data-tab="${t[0]}" class="${st.tab===t[0]&&!st.rub?'on':''}">${t[1]}</button>`).join('')}</nav>`;
 }
 function liveLine(V){
