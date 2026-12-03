@@ -38,6 +38,7 @@ main{max-width:880px;margin:auto;padding:14px 12px 40px}
 .card h2{font-size:17px;margin:0 0 10px}
 .srch-b{margin-left:auto;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;flex:none}.srch-b svg{width:20px;height:20px;fill:var(--mute)}
 [hidden]{display:none!important}
+.pend{color:var(--mute);font-size:12.5px;font-style:italic;white-space:normal}
 .lnk{display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit}.lnk span{flex:1}.lnk b{display:block;font-size:16px}.lnk small{color:var(--mute);font-size:13px}.lnk svg{width:18px;height:18px;color:var(--mute);flex:none}.lnk:active{background:var(--accs)}
 .pdfk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;font:inherit;color:inherit;text-align:center;-webkit-tap-highlight-color:transparent}
 .pdfk:active{transform:scale(.98)}
@@ -423,7 +424,7 @@ function vIdx(V){
   h += `<div class="kp"><div class="k"><span>Dólar blue</span><b>$ ${f2(V.blueDia?V.blueDia.v:V.blue)}</b><small>${V.blueDia?fd(V.blueDia.f):''}</small></div>${V.obra.cac&&I.cac[0]?`<div class="k"><span>Último CAC</span><b>${String(I.cac[0].pct).replace('.',',')}%</b><small>${fm(I.cac[0].mes)}</small></div>`:''}</div>`;
   const ms = {}; I.blue.forEach(b=>ms[b.mes]=Object.assign(ms[b.mes]||{},{b:b.val})); I.cac.forEach(c=>ms[c.mes]=Object.assign(ms[c.mes]||{},{c:c.pct}));
   const ks = Object.keys(ms).sort().reverse();
-  h += `<div class="card"><h2>Registro mensual</h2><table><tr><th>Mes</th><th class="n">Blue promedio</th>${V.obra.cac?'<th class="n">CAC</th>':''}</tr>${ks.map(k=>`<tr><td>${fm(k)}</td><td class="n">${ms[k].b?f2(ms[k].b):'—'}</td>${V.obra.cac?`<td class="n">${ms[k].c!=null?String(ms[k].c).replace('.',',')+'%':'—'}</td>`:''}</tr>`).join('')}</table></div>`;
+  h += `<div class="card"><h2>Registro mensual</h2><table><tr><th>Mes</th><th class="n">Blue promedio</th>${V.obra.cac?'<th class="n">CAC</th>':''}</tr>${ks.map(k=>`<tr><td>${fm(k)}</td><td class="n">${ms[k].b?f2(ms[k].b):'<span class="pend">Pendiente de publicación</span>'}</td>${V.obra.cac?`<td class="n">${ms[k].c!=null?String(ms[k].c).replace('.',',')+'%':'<span class="pend">Pendiente de publicación</span>'}</td>`:''}</tr>`).join('')}</table></div>`;
   return h;
 }
 function render(){
