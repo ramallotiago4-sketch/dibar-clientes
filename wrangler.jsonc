@@ -1,6 +1,6 @@
 // Configuración para Cloudflare (Workers con archivos estáticos): publica la app tal cual está en esta carpeta.
 {
-  "name": "dibar-clientes",
+  "name": "mi-obra",
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
   "assets": {
