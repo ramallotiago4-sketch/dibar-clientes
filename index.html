@@ -38,6 +38,7 @@ main{max-width:880px;margin:auto;padding:14px 12px 40px}
 .card h2{font-size:17px;margin:0 0 10px}
 .srch-b{margin-left:auto;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;flex:none}.srch-b svg{width:20px;height:20px;fill:var(--mute)}
 [hidden]{display:none!important}
+.lnk{display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit}.lnk span{flex:1}.lnk b{display:block;font-size:16px}.lnk small{color:var(--mute);font-size:13px}.lnk svg{width:18px;height:18px;color:var(--mute);flex:none}.lnk:active{background:var(--accs)}
 .pdfk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;font:inherit;color:inherit;text-align:center;-webkit-tap-highlight-color:transparent}
 .pdfk:active{transform:scale(.98)}
 .pdfc{font-style:normal;width:64px;height:64px;border-radius:50%;background:#5b78d6;color:#fff;display:grid;place-items:center;font:800 19px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.02em;box-shadow:0 6px 16px rgba(91,120,214,.35)}
@@ -160,9 +161,10 @@ const fd = s => { if(!s) return ''; const p=String(s).split('-'); return p.lengt
 // Etiquetas que se muestran por tipo de movimiento (el tipo guardado en la base no cambia)
 const KLC = { ing:'Ingreso a caja', pago:'Pago a rubro', dir:'Transf. directa', gen:'Egreso', cmb:'Cambio' };
 const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const cacMes = s => { const p=String(s||'').split('-'); const N=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre']; return p.length>=2 ? (N[+p[1]-1]||'')+' '+p[0] : s; };
 const fm = s => { const p=String(s||'').split('-'); return p.length>=2 ? MES[+p[1]-1]+' '+p[0].slice(2) : s; };
 const st = { user:null, obras:[], obra:'', vista:null, tab:'resumen', rub:'', cm:'ARS', live:false, busy:false, err:'', flash:false, loaded:false };
-try{ const j=JSON.parse(localStorage.getItem('dibar.ui')||'{}'); st.obra=j.obra||''; st.tab=j.tab&&j.tab!=='rubros'?j.tab:'resumen'; }catch(_){}
+try{ const j=JSON.parse(localStorage.getItem('dibar.ui')||'{}'); st.obra=j.obra||''; st.tab=['resumen','mdp','caja'].includes(j.tab)?j.tab:'resumen'; }catch(_){}
 const saveUi = () => { try{ localStorage.setItem('dibar.ui', JSON.stringify({obra:st.obra, tab:st.tab})); }catch(_){} };
 
 // ---------- login (solo mail, sin verificación)
@@ -308,7 +310,7 @@ function alertBox(t){ const d=document.createElement('div'); d.className='toast'
 let JSPDF=null; const cargarJsPDF = () => window.jspdf ? Promise.resolve() : (JSPDF || (JSPDF = new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'; s.onload=res; s.onerror=()=>{ JSPDF=null; rej(new Error('jspdf')); }; document.head.appendChild(s); })));
 
 // ---------- vistas
-const TABS = [['resumen','Resumen'],['mdp','Modificaciones'],['caja','Caja'],['idx','Dólar y CAC']];
+const TABS = [['resumen','Resumen'],['mdp','Modificaciones'],['caja','Caja']];
 function vHeader(V){
   const sel = st.obras.length>1 ? `<select id="os" aria-label="Obra">${st.obras.map(o=>`<option value="${esc(o.id)}"${o.id===st.obra?' selected':''}>${esc(o.nombre)}</option>`).join('')}</select>` : '';
   return `<header><div class="t"><div><img class="hd-logo" src="logo-blanco.png" alt="Pablo Dibar arquitectos" width="900" height="379"><h1>${esc(V?V.obra.nombre:'Mi obra')}</h1><small>${V&&V.obra.clientes?esc(V.obra.clientes):''}</small></div><div style="display:flex;gap:6px">${sel}<button data-a="salir">Salir</button></div></div></header>`
@@ -395,12 +397,15 @@ function vRubro(V){
   return h;
 }
 function vMdp(V){
-  const D=V.mdp;
-  let h = `<div class="card"><h2>Modificaciones del período</h2>${D.cierre?`<p class="sep" style="margin:0">Desde el último envío (${fd(D.cierre)})</p>`:''}
+  if(st.verIdx) return vIdx(V);
+  const D=V.mdp, I=V.idx||{blue:[],cac:[]}, cac=V.obra.cac&&I.cac&&I.cac[0];
+  let h = `<div class="kp"><div class="k"><span>Dólar blue promedio hoy</span><b>$ ${f2(V.blueDia?V.blueDia.v:V.blue)}</b><small>${V.blueDia?fd(V.blueDia.f):''}</small></div>${cac?`<div class="k"><span>Último ajuste CAC</span><b>${String(cac.pct).replace('.',',')}%</b><small>${cacMes(cac.mes)}</small></div>`:''}</div>`;
+  h += `<div class="card"><h2>Modificaciones del período</h2>${D.cierre?`<p class="sep" style="margin:0">Desde el último envío (${fd(D.cierre)})</p>`:''}
   <div class="row"><div class="g">Total anterior</div><div class="r">${D.ant?M(D.ant):'—'}</div></div>
   <div class="row"><div class="g">Total actual</div><div class="r">${M(D.act)}</div></div>
   <div class="row"><div class="g"><b>Diferencia</b></div><div class="r"><b class="${D.dif>0.5?'neg':D.dif<-0.5?'pos':''}">${M(D.dif)}</b></div></div></div>`;
   h += `<div class="card"><h2>Detalle por rubro</h2>${D.rubros.length ? D.rubros.map(m=>`<div class="row"><div class="g"><b>${esc(m.nombre)}</b><small>${m.it.map(i=>(i.f?fd(i.f)+' · ':'')+esc(i.t)+(m.it.length>1?' · <b>'+M(i.m)+'</b>':'')).join('<br>')}</small></div><div class="r ${m.mod>0.005?'neg':m.mod<-0.005?'pos':''}">${M(m.mod)}</div></div>`).join('') : '<p class="sep">Sin modificaciones desde el último envío.</p>'}</div>`;
+  h += `<button type="button" class="card lnk" data-a="veridx"><span><b>Ver historial del dólar y del CAC</b><small>Promedio del dólar blue y ajustes CAC de cada mes</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5 15.5 12 9 18.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
   return h;
 }
 function vCaja(V){
@@ -414,7 +419,8 @@ function vCaja(V){
 }
 function vIdx(V){
   const I=V.idx;
-  let h = `<div class="kp"><div class="k"><span>Dólar blue</span><b>$ ${f2(V.blueDia?V.blueDia.v:V.blue)}</b><small>${V.blueDia?fd(V.blueDia.f):''}</small></div>${V.obra.cac&&I.cac[0]?`<div class="k"><span>Último CAC</span><b>${String(I.cac[0].pct).replace('.',',')}%</b><small>${fm(I.cac[0].mes)}</small></div>`:''}</div>`;
+  let h = `<button class="btn o" data-a="cerraridx" style="margin-bottom:10px">← Volver</button>`;
+  h += `<div class="kp"><div class="k"><span>Dólar blue</span><b>$ ${f2(V.blueDia?V.blueDia.v:V.blue)}</b><small>${V.blueDia?fd(V.blueDia.f):''}</small></div>${V.obra.cac&&I.cac[0]?`<div class="k"><span>Último CAC</span><b>${String(I.cac[0].pct).replace('.',',')}%</b><small>${fm(I.cac[0].mes)}</small></div>`:''}</div>`;
   const ms = {}; I.blue.forEach(b=>ms[b.mes]=Object.assign(ms[b.mes]||{},{b:b.val})); I.cac.forEach(c=>ms[c.mes]=Object.assign(ms[c.mes]||{},{c:c.pct}));
   const ks = Object.keys(ms).sort().reverse();
   h += `<div class="card"><h2>Registro mensual</h2><table><tr><th>Mes</th><th class="n">Blue promedio</th>${V.obra.cac?'<th class="n">CAC</th>':''}</tr>${ks.map(k=>`<tr><td>${fm(k)}</td><td class="n">${ms[k].b?f2(ms[k].b):'—'}</td>${V.obra.cac?`<td class="n">${ms[k].c!=null?String(ms[k].c).replace('.',',')+'%':'—'}</td>`:''}</tr>`).join('')}</table></div>`;
@@ -428,7 +434,7 @@ function render(){
   if(!st.loaded) body = `<p class="sep">Cargando tu obra…</p>`;
   else if(!st.obras.length) body = `<div class="card"><h2>Todavía no tenés una obra asignada</h2><p class="mut">Entraste como <b>${esc(st.user.email)}</b>. Si es un error, avisale al estudio para que agregue este mail a tu obra.</p></div>`;
   else if(!V) body = `<p class="sep">Cargando tu obra…</p>`;
-  else body = liveLine(V) + (st.rub ? '' : vTip()) + (st.rub ? vRubro(V) : ({resumen:vResumen,mdp:vMdp,caja:vCaja,idx:vIdx}[st.tab]||vResumen)(V));
+  else body = liveLine(V) + (st.rub ? '' : vTip()) + (st.rub ? vRubro(V) : ({resumen:vResumen,mdp:vMdp,caja:vCaja}[st.tab]||vResumen)(V));
   const y = window.scrollY, fq = document.activeElement && document.activeElement.id==="qr", sel = fq ? document.activeElement.selectionStart : 0;
   app.innerHTML = vHeader(V) + `<main class="${st.flash?'flash':''}">${body}</main>`;
   st.flash = false; window.scrollTo(0, y);
@@ -436,10 +442,12 @@ function render(){
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-a],[data-tab],[data-rub],[data-cm]'); if(!t) return;
-  if(t.dataset.tab){ st.tab=t.dataset.tab; st.rub=''; saveUi(); render(); window.scrollTo(0,0); }
+  if(t.dataset.tab){ st.tab=t.dataset.tab; st.rub=''; st.verIdx=false; saveUi(); render(); window.scrollTo(0,0); }
   else if(t.dataset.rub){ st.rub=t.dataset.rub; render(); window.scrollTo(0,0); }
   else if(t.dataset.cm){ st.cm=t.dataset.cm; render(); }
   else if(t.dataset.a==='buscar'){ abrirBuscador(); }
+  else if(t.dataset.a==='veridx'){ st.verIdx=true; render(); window.scrollTo(0,0); }
+  else if(t.dataset.a==='cerraridx'){ st.verIdx=false; render(); window.scrollTo(0,0); }
   else if(t.dataset.a==='estado'){ abrirEstado(); }
   else if(t.dataset.a==='volver'){ st.rub=''; render(); }
   else if(t.dataset.a==='tipok'){ try{ localStorage.setItem('dibar.tip','1'); }catch(_){} render(); }
