@@ -108,6 +108,8 @@ const M = (n,mon) => mon==='USD' ? 'US$ '+f2(n) : '$ '+f0(n);
 const pc = x => isFinite(x) ? (x*100).toLocaleString('es-AR',{maximumFractionDigits:1})+'%' : '—';
 const cl = n => n<-0.5?' neg':'';
 const fd = s => { if(!s) return ''; const p=String(s).split('-'); return p.length===3 ? p[2]+'/'+p[1]+'/'+p[0].slice(2) : s; };
+// Etiquetas que se muestran por tipo de movimiento (el tipo guardado en la base no cambia)
+const KLC = { ing:'Ingreso a caja', pago:'Pago a rubro', dir:'Transf. directa', gen:'Egreso', cmb:'Cambio' };
 const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const fm = s => { const p=String(s||'').split('-'); return p.length>=2 ? MES[+p[1]-1]+' '+p[0].slice(2) : s; };
 const st = { user:null, obras:[], obra:'', vista:null, tab:'resumen', rub:'', cm:'ARS', live:false, busy:false, err:'', flash:false, loaded:false };
@@ -249,7 +251,7 @@ function vCaja(V){
   h += `<div class="seg"><button data-cm="ARS" class="${mon==='ARS'?'on':''}">Pesos</button><button data-cm="USD" class="${mon==='USD'?'on':''}">Dólares</button></div>`;
   const L = V.movs.filter(m=>m.mon===mon);
   h += `<div class="card">${L.length ? L.slice(0,300).map(m=>{const e=m.ent,s=m.sal;const amt=e&&s?`<span class="mut">↔ ${M(e,mon)}</span>`:e?`<b class="pos">+${M(e,mon)}</b>`:`<b class="neg">−${M(s,mon)}</b>`;
-    return `<div class="row"><div class="g"><small>${fd(m.f)} · ${esc(m.kl)}${m.tc?' · TC '+f0(m.tc):''}${m.rec?' · Recibo '+esc(m.rec):''}</small><b>${esc(m.rubro||m.nota||(m.k==='ing'?'Depósito':m.k==='cmb'?'Compra de dólares':'—'))}</b>${m.rubro&&m.nota?`<small>${esc(m.nota)}</small>`:''}</div><div class="r">${amt}</div></div>`}).join('') : '<p class="sep">Sin movimientos.</p>'}</div>`;
+    return `<div class="row"><div class="g"><small>${fd(m.f)} · ${esc(KLC[m.k]||m.kl)}${m.tc?' · TC '+f0(m.tc):''}${m.rec?' · Recibo '+esc(m.rec):''}</small><b>${esc(m.rubro||m.nota||(m.k==='ing'?KLC.ing:m.k==='cmb'?'Compra de dólares':'—'))}</b>${m.rubro&&m.nota?`<small>${esc(m.nota)}</small>`:''}</div><div class="r">${amt}</div></div>`}).join('') : '<p class="sep">Sin movimientos.</p>'}</div>`;
   return h;
 }
 function vIdx(V){
