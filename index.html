@@ -38,17 +38,24 @@ main{max-width:880px;margin:auto;padding:14px 12px 40px}
 .card h2{font-size:17px;margin:0 0 10px}
 .srch-b{margin-left:auto;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;flex:none}.srch-b svg{width:20px;height:20px;fill:var(--mute)}
 [hidden]{display:none!important}
-#qm{position:fixed;inset:0;z-index:20;background:rgba(5,10,25,.55);display:flex;justify-content:center;align-items:flex-start;animation:qf .15s ease-out}
-.qm-p{background:var(--card);width:100%;max-width:560px;height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
-@media(min-width:620px){.qm-p{height:auto;max-height:80vh;margin-top:8vh;border-radius:18px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.4)}}
-.qm-h{display:flex;gap:8px;align-items:center;padding:12px 12px 10px;border-bottom:1px solid var(--line)}
-.qm-f{position:relative;flex:1}.qm-f svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:var(--mute)}
-.qm-f input{padding-left:40px;min-height:46px;border-radius:12px;font-size:17px;-webkit-appearance:none;appearance:none;background:var(--bg)}
-.qm-x{border:0;background:transparent;color:var(--acc);font:600 16px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:10px 6px;cursor:pointer;min-height:44px}
-.qm-l{list-style:none;margin:0;padding:4px 0 calc(16px + env(safe-area-inset-bottom));overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
-.qm-l button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:500 17px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:15px 18px;cursor:pointer}
-.qm-l button:active,.qm-l button:hover{background:var(--accs)}
-.qm-0{padding:22px 18px;color:var(--mute)}
+#qm{position:fixed;left:0;right:0;top:0;height:100%;z-index:20;background:#000;color:#fff;display:flex;flex-direction:column;animation:qf .18s ease-out}
+@media (prefers-color-scheme:light){#qm{background:#f2f2f7;color:#000}}
+.qm-l{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(28px + env(safe-area-inset-top)) 0 12px;max-width:640px;width:100%;margin:0 auto}
+.qm-l h3{font-size:22px;font-weight:700;color:#8e8e93;margin:0 22px 10px}
+.qm-l ul{list-style:none;margin:0;padding:0}
+.qm-l button{display:flex;align-items:center;gap:14px;width:100%;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer;padding:0 0 0 18px;font:400 19px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.qm-n{flex:1;padding:17px 18px 17px 0;border-bottom:1px solid rgba(142,142,147,.28)}
+.qm-l li:last-child .qm-n{border-bottom:0}
+.qm-l button:active{background:rgba(142,142,147,.18)}
+.qm-i{flex:none;width:34px;height:34px;border-radius:9px;background:linear-gradient(180deg,#3f63d6,#14275C);color:#fff;display:grid;place-items:center;font:700 16px system-ui,-apple-system,sans-serif}
+.qm-b{display:flex;gap:10px;align-items:center;padding:10px 14px calc(12px + env(safe-area-inset-bottom));max-width:640px;width:100%;margin:0 auto}
+.qm-f{flex:1;position:relative;display:block}
+.qm-f svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:20px;height:20px;fill:#8e8e93;pointer-events:none}
+.qm-f input{width:100%;min-height:52px;border-radius:26px;border:1px solid rgba(142,142,147,.35);background:#1c1c1e;color:#fff;padding:0 18px 0 46px;font:400 19px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-appearance:none;appearance:none}
+.qm-f input::placeholder{color:#8e8e93}.qm-f input:focus{outline:none;border-color:#0a84ff}
+.qm-f input::-webkit-search-cancel-button{display:none}
+.qm-x{flex:none;width:52px;height:52px;border-radius:50%;border:1px solid rgba(142,142,147,.35);background:#1c1c1e;color:#fff;font-size:20px;cursor:pointer;display:grid;place-items:center}
+@media (prefers-color-scheme:light){.qm-f input,.qm-x{background:#fff;color:#000}}
 @keyframes qf{from{opacity:0}to{opacity:1}}@media(prefers-reduced-motion:reduce){#qm{animation:none}}
 .hd2{display:flex;justify-content:flex-start;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 4px}.hd2 h2{margin:0}.hd2 span{color:var(--mute);font-size:13px}
 .row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -226,19 +233,27 @@ const qNorm = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 // ---------- buscador de rubros (ventana emergente, fuera del render para que no se cierre con las actualizaciones)
 function abrirBuscador(){
   if(!st.vista || $('#qm')) return;
+  const LUPA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.2 4.2a1 1 0 0 1-1.4 1.4l-4.2-4.2A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg>';
   const m=document.createElement('div'); m.id='qm'; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true'); m.setAttribute('aria-label','Buscar rubro');
-  m.innerHTML=`<div class="qm-p"><div class="qm-h"><div class="qm-f"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.2 4.2a1 1 0 0 1-1.4 1.4l-4.2-4.2A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg><input id="qr" type="search" inputmode="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Buscar rubro"></div><button type="button" class="qm-x" data-q="cerrar">Cancelar</button></div><ul id="ql" class="qm-l"></ul></div>`;
+  m.innerHTML=`<div class="qm-l"><h3 id="qt">Rubros</h3><ul id="ql"></ul></div>
+  <div class="qm-b"><label class="qm-f">${LUPA}<input id="qr" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Buscar"></label><button type="button" class="qm-x" data-q="cerrar" aria-label="Cerrar">✕</button></div>`;
   document.body.appendChild(m); document.body.style.overflow='hidden';
-  const inp=m.querySelector('#qr'), ul=m.querySelector('#ql');
+  const inp=m.querySelector('#qr'), ul=m.querySelector('#ql'), tt=m.querySelector('#qt');
   const pintar=()=>{ const q=qNorm(inp.value), L=(st.vista?st.vista.rubros:[]).filter(r=>!q||qNorm(r.nombre).includes(q));
-    ul.innerHTML = L.length ? L.map(r=>`<li><button type="button" data-q="ir" data-id="${esc(r.id)}">${esc(r.nombre)}</button></li>`).join('') : '<li class="qm-0">No hay rubros con ese nombre</li>'; };
+    tt.textContent = q ? (L.length ? 'Resultados' : 'Sin resultados') : 'Rubros';
+    ul.innerHTML = L.map(r=>{ const n=String(r.nombre||''), ini=(n.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/g,'')[0]||'·').toUpperCase();
+      return `<li><button type="button" data-q="ir" data-id="${esc(r.id)}"><span class="qm-i">${esc(ini)}</span><span class="qm-n">${esc(n)}</span></button></li>`; }).join(''); };
   pintar(); inp.addEventListener('input',pintar);
-  m.addEventListener('click',e=>{ const b=e.target.closest('[data-q]'); if(e.target===m||(b&&b.dataset.q==='cerrar')){ cerrarBuscador(); return; }
-    if(b&&b.dataset.q==='ir'){ st.rub=b.dataset.id; cerrarBuscador(); render(); window.scrollTo(0,0); } });
+  inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); const b=ul.querySelector('button'); if(b) b.click(); } });
+  m.addEventListener('click',e=>{ const b=e.target.closest('[data-q]'); if(!b) return; if(b.dataset.q==='cerrar'){ cerrarBuscador(); return; }
+    if(b.dataset.q==='ir'){ st.rub=b.dataset.id; cerrarBuscador(); render(); window.scrollTo(0,0); } });
   m.addEventListener('keydown',e=>{ if(e.key==='Escape') cerrarBuscador(); });
+  // que la barra de búsqueda quede justo arriba del teclado (iPhone/Android)
+  const vv=window.visualViewport; const fit=()=>{ if(!vv) return; m.style.height=vv.height+'px'; m.style.top=vv.offsetTop+'px'; };
+  if(vv){ vv.addEventListener('resize',fit); vv.addEventListener('scroll',fit); m._off=()=>{ vv.removeEventListener('resize',fit); vv.removeEventListener('scroll',fit); }; fit(); }
   setTimeout(()=>inp.focus(),30);
 }
-function cerrarBuscador(){ const m=$('#qm'); if(m) m.remove(); document.body.style.overflow=''; }
+function cerrarBuscador(){ const m=$('#qm'); if(m){ if(m._off) m._off(); m.remove(); } document.body.style.overflow=''; }
 function rubRow(x){
   const hu=x.hu, tot=hu?M(x.totU,'USD'):M(x.tot), sal=hu?M(x.salU,'USD'):M(x.sal), pag=hu?M(x.pagU,'USD'):M(x.pag);
   const chip = x.tipo==='cac'?'<span class="chip cac">CAC</span>':x.tipo==='usd'?'<span class="chip usd">US$</span>':'';
