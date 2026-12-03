@@ -1,2 +1,4 @@
 [build]
   publish = "."
+  # Netlify queda en pausa: no publica cambios nuevos (no gasta créditos). Para reactivarlo, borrar la línea de abajo.
+  ignore = "exit 0"
