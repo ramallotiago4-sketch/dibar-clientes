@@ -38,7 +38,7 @@ main{max-width:880px;margin:auto;padding:14px 12px 40px}
 .card h2{font-size:17px;margin:0 0 10px}
 .srch-b{margin-left:auto;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;flex:none}.srch-b svg{width:20px;height:20px;fill:var(--mute)}
 [hidden]{display:none!important}
-#qm{--qbg:#000;--qcard:#1c1c1e;--qtx:#fff;--qmu:#8e8e93;--qln:rgba(142,142,147,.25);--kb:0px;position:fixed;inset:0;z-index:20;background:var(--qbg);color:var(--qtx);display:flex;flex-direction:column;opacity:0;transform:translateY(14px);transition:opacity .2s ease,transform .22s cubic-bezier(.2,.8,.2,1)}
+#qm{--qbg:#000;--qcard:#1c1c1e;--qtx:#fff;--qmu:#8e8e93;--qln:rgba(142,142,147,.25);position:fixed;inset:0;z-index:20;background:var(--qbg);color:var(--qtx);opacity:0;transform:translateY(14px);transition:opacity .2s ease,transform .22s cubic-bezier(.2,.8,.2,1)}
 #qm.in{opacity:1;transform:none}
 @media (prefers-color-scheme:light){#qm{--qbg:#f2f2f7;--qcard:#fff;--qtx:#000;--qln:rgba(60,60,67,.18)}}
 .qm-w{max-width:640px;margin:0 auto;width:100%}
@@ -54,7 +54,8 @@ main{max-width:880px;margin:auto;padding:14px 12px 40px}
 .qm-c{width:16px;height:16px;color:var(--qmu);opacity:.7;flex:none}
 .qm-0{color:var(--qmu);font-size:16px;margin:8px 4px}
 .qm-b{padding:8px 16px calc(10px + env(safe-area-inset-bottom));background:var(--qbg)}
-#qm.kb .qm-b{padding-bottom:calc(var(--kb) + 8px)}
+#qm.kb .qm-b{padding-bottom:8px}
+.qm-in{position:absolute;left:0;right:0;top:var(--vt,0px);height:var(--vh,100%);display:flex;flex-direction:column}
 .qm-r{display:flex;gap:10px;align-items:center}
 .qm-f{flex:1;position:relative;display:block}
 .qm-f svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:19px;height:19px;fill:var(--qmu);pointer-events:none}
@@ -250,8 +251,8 @@ function abrirBuscador(){
   const y=window.scrollY, app=$('#app'); document.body.style.cssText=`position:fixed;top:-${y}px;left:0;right:0;overflow:hidden`; if(app) app.inert=true;
   const tc=document.querySelector('meta[name=theme-color]'), tcv=tc?tc.content:''; 
   const m=document.createElement('div'); m.id='qm'; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true'); m.setAttribute('aria-label','Buscar rubro');
-  m.innerHTML=`<div class="qm-l" id="qs"><div class="qm-w"><h3 id="qt">Rubros</h3><div id="ql"></div></div></div>
-  <div class="qm-b"><div class="qm-w qm-r"><label class="qm-f">${LUPA}<input id="qr" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Buscar rubro"></label><button type="button" class="qm-x" data-q="cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div></div>`;
+  m.innerHTML=`<div class="qm-in"><div class="qm-l" id="qs"><div class="qm-w"><h3 id="qt">Rubros</h3><div id="ql"></div></div></div>
+  <div class="qm-b"><div class="qm-w qm-r"><label class="qm-f">${LUPA}<input id="qr" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Buscar rubro"></label><button type="button" class="qm-x" data-q="cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div></div></div>`;
   document.body.appendChild(m);
   if(tc){ m._tc=tcv; tc.content=getComputedStyle(m).backgroundColor; }
   const inp=m.querySelector('#qr'), ul=m.querySelector('#ql'), tt=m.querySelector('#qt');
@@ -270,7 +271,7 @@ function abrirBuscador(){
   // al deslizar la lista se baja el teclado, como en el iPhone
   m.querySelector('#qs').addEventListener('touchmove',()=>{ if(document.activeElement===inp) inp.blur(); },{passive:true});
   // la barra de búsqueda se apoya justo arriba del teclado
-  const vv=window.visualViewport; const fit=()=>{ if(!vv) return; const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop); m.style.setProperty('--kb',kb+'px'); m.classList.toggle('kb',kb>40); };
+  const vv=window.visualViewport; const fit=()=>{ if(!vv) return; const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop); m.style.setProperty('--vt',vv.offsetTop+'px'); m.style.setProperty('--vh',vv.height+'px'); m.classList.toggle('kb',kb>40); };
   if(vv){ vv.addEventListener('resize',fit); vv.addEventListener('scroll',fit); m._off=()=>{ vv.removeEventListener('resize',fit); vv.removeEventListener('scroll',fit); }; fit(); }
   m._y=y; requestAnimationFrame(()=>m.classList.add('in')); setTimeout(()=>inp.focus({preventScroll:true}),60);
 }
