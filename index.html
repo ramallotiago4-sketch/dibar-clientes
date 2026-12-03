@@ -36,6 +36,9 @@ main{max-width:880px;margin:auto;padding:14px 12px 40px}
 .k small{color:var(--mute);font-size:13px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
 .card h2{font-size:17px;margin:0 0 10px}
+.srch-b{margin-left:auto;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;flex:none}.srch-b svg{width:20px;height:20px;fill:var(--mute)}.srch-b.on{background:var(--accs);border-color:var(--acc)}.srch-b.on svg{fill:var(--acc)}
+.srch{position:relative;margin:10px 0 4px}.srch>svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:var(--mute)}.srch input{padding-left:40px;padding-right:44px;min-height:46px;border-radius:12px;-webkit-appearance:none;appearance:none}.srch input::-webkit-search-cancel-button{display:none}.srch button{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;background:transparent;color:var(--mute);font-size:16px;cursor:pointer;border-radius:50%}
+[hidden]{display:none!important}
 .hd2{display:flex;justify-content:flex-start;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 4px}.hd2 h2{margin:0}.hd2 span{color:var(--mute);font-size:13px}
 .row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
@@ -114,7 +117,7 @@ const fd = s => { if(!s) return ''; const p=String(s).split('-'); return p.lengt
 const KLC = { ing:'Ingreso a caja', pago:'Pago a rubro', dir:'Transf. directa', gen:'Egreso', cmb:'Cambio' };
 const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const fm = s => { const p=String(s||'').split('-'); return p.length>=2 ? MES[+p[1]-1]+' '+p[0].slice(2) : s; };
-const st = { user:null, obras:[], obra:'', vista:null, tab:'resumen', rub:'', cm:'ARS', live:false, busy:false, err:'', flash:false, loaded:false };
+const st = { q:'', qOpen:false, user:null, obras:[], obra:'', vista:null, tab:'resumen', rub:'', cm:'ARS', live:false, busy:false, err:'', flash:false, loaded:false };
 try{ const j=JSON.parse(localStorage.getItem('dibar.ui')||'{}'); st.obra=j.obra||''; st.tab=j.tab&&j.tab!=='rubros'?j.tab:'resumen'; }catch(_){}
 const saveUi = () => { try{ localStorage.setItem('dibar.ui', JSON.stringify({obra:st.obra, tab:st.tab})); }catch(_){} };
 
@@ -205,14 +208,17 @@ function liveLine(V){
 function vResumen(V){
   const K=V.kpi;
   let h = `<div class="kp"><div class="k"><span>Total presupuestado</span><b>${M(K.tot)}</b><small>${V.blue?'US$ '+f0(K.totUsd)+' al blue':''}</small></div><div class="k"><span>Pagado</span><b>${M(K.pag)}</b><small>${pc(K.pag/K.tot)} del total</small></div><div class="k"><span>Saldo por pagar</span><b class="${cl(K.sal)}">${M(K.sal)}</b><small>${pc(K.sal/K.tot)}</small></div><div class="k"><span>En caja hoy</span><b class="${cl(K.cajaArs)}">${M(K.cajaArs)}</b><small>${K.cajaUsd?M(K.cajaUsd,'USD'):'sin dólares'}</small></div></div>`;
-  h += `<div class="card"><div class="hd2"><h2>Rubros</h2><span>Tocá un rubro para ver el detalle</span></div>${V.rubros.map(rubRow).join('')}<div class="row"><div class="g"><b>TOTAL</b><small>Pagado ${M(K.pag)} · ${K.tot?Math.round(K.pag/K.tot*100):0}%</small></div><div class="r"><b>${M(K.tot)}</b><small>Saldo ${M(K.sal)}</small></div></div></div>`;
+  h += `<div class="card"><div class="hd2"><h2>Rubros</h2><span>Tocá un rubro para ver el detalle</span><button class="srch-b${st.qOpen?' on':''}" data-a="buscar" aria-label="Buscar rubro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.2 4.2a1 1 0 0 1-1.4 1.4l-4.2-4.2A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg></button></div>${st.qOpen?`<div class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.2 4.2a1 1 0 0 1-1.4 1.4l-4.2-4.2A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg><input id="qr" type="search" inputmode="search" autocomplete="off" placeholder="Buscar rubro…" value="${esc(st.q)}"><button data-a="qclear" aria-label="Cerrar búsqueda">✕</button></div>`:''}${V.rubros.map(rubRow).join('')}<p class="sep q-empty"${qMatch('')?' hidden':''}>No hay rubros con ese nombre.</p><div class="row"><div class="g"><b>TOTAL</b><small>Pagado ${M(K.pag)} · ${K.tot?Math.round(K.pag/K.tot*100):0}%</small></div><div class="r"><b>${M(K.tot)}</b><small>Saldo ${M(K.sal)}</small></div></div></div>`;
   return h;
 }
+const qNorm = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+function qMatch(n){ const q=qNorm(st.qOpen?st.q:''); if(!q) return true; if(n==='') return (st.vista&&st.vista.rubros||[]).some(r=>qNorm(r.nombre).includes(q)); return qNorm(n).includes(q); }
+function qApply(){ const q=qNorm(st.q); let any=false; document.querySelectorAll('[data-rub][data-n]').forEach(el=>{ const ok=!q||el.dataset.n.includes(q); el.hidden=!ok; if(ok) any=true; }); const e=document.querySelector('.q-empty'); if(e) e.hidden=any; }
 function rubRow(x){
   const hu=x.hu, tot=hu?M(x.totU,'USD'):M(x.tot), sal=hu?M(x.salU,'USD'):M(x.sal), pag=hu?M(x.pagU,'USD'):M(x.pag);
   const chip = x.tipo==='cac'?'<span class="chip cac">CAC</span>':x.tipo==='usd'?'<span class="chip usd">US$</span>':'';
   const ad = x.adic ? ` · Adicionales ${hu?M(x.adic,'USD'):M(x.adic)}` : '';
-  return `<div class="row click" data-rub="${esc(x.id)}"><div class="g"><b>${esc(x.nombre)}</b> ${chip}<small>Pagado ${pag} · ${x.pct}%${ad}</small><div class="bar"><i style="width:${Math.max(0,Math.min(100,x.pct))}%"></i></div></div><div class="r">${tot}<small class="${cl(hu?x.salU:x.sal)}">Saldo ${sal}</small></div></div>`;
+  return `<div class="row click" data-rub="${esc(x.id)}" data-n="${esc(qNorm(x.nombre))}"${qMatch(x.nombre)?'':' hidden'}><div class="g"><b>${esc(x.nombre)}</b> ${chip}<small>Pagado ${pag} · ${x.pct}%${ad}</small><div class="bar"><i style="width:${Math.max(0,Math.min(100,x.pct))}%"></i></div></div><div class="r">${tot}<small class="${cl(hu?x.salU:x.sal)}">Saldo ${sal}</small></div></div>`;
 }
 function itTxt(a,mon){
   let t = esc(a.d||'');
@@ -273,19 +279,23 @@ function render(){
   else if(!st.obras.length) body = `<div class="card"><h2>Todavía no tenés una obra asignada</h2><p class="mut">Entraste como <b>${esc(st.user.email)}</b>. Si es un error, avisale al estudio para que agregue este mail a tu obra.</p></div>`;
   else if(!V) body = `<p class="sep">Cargando tu obra…</p>`;
   else body = liveLine(V) + (st.rub ? '' : vTip()) + (st.rub ? vRubro(V) : ({resumen:vResumen,mdp:vMdp,caja:vCaja,idx:vIdx}[st.tab]||vResumen)(V));
-  const y = window.scrollY;
+  const y = window.scrollY, fq = document.activeElement && document.activeElement.id==="qr", sel = fq ? document.activeElement.selectionStart : 0;
   app.innerHTML = vHeader(V) + `<main class="${st.flash?'flash':''}">${body}</main>`;
   st.flash = false; window.scrollTo(0, y);
+  if(fq){ const q=$("#qr"); if(q){ q.focus({preventScroll:true}); try{ q.setSelectionRange(sel,sel); }catch(_){} } }
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-a],[data-tab],[data-rub],[data-cm]'); if(!t) return;
   if(t.dataset.tab){ st.tab=t.dataset.tab; st.rub=''; saveUi(); render(); window.scrollTo(0,0); }
   else if(t.dataset.rub){ st.rub=t.dataset.rub; render(); window.scrollTo(0,0); }
   else if(t.dataset.cm){ st.cm=t.dataset.cm; render(); }
+  else if(t.dataset.a==='buscar'){ st.qOpen=!st.qOpen; if(!st.qOpen) st.q=''; render(); if(st.qOpen){ const q=$('#qr'); if(q) q.focus(); } }
+  else if(t.dataset.a==='qclear'){ st.qOpen=false; st.q=''; render(); }
   else if(t.dataset.a==='volver'){ st.rub=''; render(); }
   else if(t.dataset.a==='tipok'){ try{ localStorage.setItem('dibar.tip','1'); }catch(_){} render(); }
   else if(t.dataset.a==='salir'){ salir(); }
 });
+document.addEventListener('input', e => { if(e.target.id==='qr'){ st.q=e.target.value; qApply(); } });
 document.addEventListener('change', e => { if(e.target.id==='os'){ st.obra=e.target.value; st.rub=''; st.vista=null; saveUi(); render(); cargarVista(); } });
 document.addEventListener('submit', e => { if(e.target.id==='lf'){ e.preventDefault(); const m=$('#lm').value.trim().toLowerCase(); if(m) login(m); } });
 
