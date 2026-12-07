@@ -38,6 +38,8 @@ main{max-width:880px;margin:auto;padding:14px 12px 40px}
 .card h2{font-size:17px;margin:0 0 10px}
 .srch-b{width:42px;height:42px;min-height:0!important;padding:0!important;border-radius:50%!important;align-self:center;margin-left:6px!important;background:rgba(142,142,147,.24)!important;border:0!important;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;flex:none}.srch-b svg{width:20px;height:20px;fill:var(--ink);opacity:.8}.srch-b:active{background:rgba(142,142,147,.38)!important}
 [hidden]{display:none!important}
+.fin{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;background:color-mix(in srgb,var(--card) 82%,#e0a23a 18%);border:1px solid color-mix(in srgb,var(--line) 40%,#e0a23a 60%);border-left:4px solid #e0a23a;border-radius:12px;padding:12px 14px;margin:0 0 12px}.fin b{font-size:16px}.fin span{color:var(--mute);font-size:14px}
+#osa{margin-left:6px}
 .t-gris{--tc:#9aa0aa}.t-celeste{--tc:#6fb3de}.t-azul{--tc:#5b7fdb}.t-verde{--tc:#4caf78}.t-naranja{--tc:#e0905a}.t-rosa{--tc:#d6668d}
 .card[class*="t-"],.k[class*="t-"]{background:color-mix(in srgb,var(--card) 86%,var(--tc) 14%);border-color:color-mix(in srgb,var(--line) 45%,var(--tc) 55%);border-left:4px solid var(--tc)}
 .card[class*="t-"] h2{color:color-mix(in srgb,var(--ink) 55%,var(--tc) 45%)}
@@ -212,9 +214,12 @@ function salir(){ try{ localStorage.removeItem('dibar.mail'); }catch(_){} st.org
 // ---------- datos (consulta cada pocos segundos si hubo cambios)
 function aplicarObras(data){
   st.loaded = true;
-  st.obras = data || [];
-  if(!st.obras.find(o => o.id===st.obra)) st.obra = st.obras[0] ? st.obras[0].id : '';
+  // obras archivadas: el campo puede no venir (obras viejas) → se toma como activa
+  st.obras = (data || []).map(o => Object.assign({}, o, { archivada: o.archivada === true || o.archivada === 'true', farch: o.farch || '' }));
+  if(!st.obras.find(o => o.id===st.obra)){ const a = st.obras.find(o => !o.archivada) || st.obras[0]; st.obra = a ? a.id : ''; }
 }
+const obrasActivas = () => st.obras.filter(o => !o.archivada);
+const obrasArch = () => st.obras.filter(o => o.archivada);
 async function cargarVista(){
   if(!st.obra || !st.user){ render(); return; }
   const { data, error } = await SB.rpc('vista_de', { p_email: st.user.email, p_obra: st.obra });
@@ -230,7 +235,7 @@ async function chequear(){
   const { data, error } = await SB.rpc('mis_obras', { p_email: st.user.email });
   if(error){ st.live=false; const e=$('#live'); if(e) e.className='live'; return; }
   if(!data || !data.length){ salir(); return; }
-  const ids = (st.obras||[]).map(o=>o.id).join(), nids = data.map(o=>o.id).join();
+  const ids = (st.obras||[]).map(o=>o.id+':'+(o.archivada?1:0)).join(), nids = data.map(o=>o.id+':'+((o.archivada===true||o.archivada==='true')?1:0)).join();
   const cur = data.find(o=>o.id===st.obra), ts = cur && cur.actualizado;
   aplicarObras(data);
   if(ids!==nids || !st.vista || !cur || new Date(ts).getTime() !== new Date(st.vista._ts).getTime()) await cargarVista();
@@ -319,8 +324,13 @@ let JSPDF=null; const cargarJsPDF = () => window.jspdf ? Promise.resolve() : (JS
 // ---------- vistas
 const TABS = [['resumen','Resumen'],['mdp','Modificaciones'],['caja','Caja']];
 function vHeader(V){
-  const sel = st.obras.length>1 ? `<select id="os" aria-label="Obra">${st.obras.map(o=>`<option value="${esc(o.id)}"${o.id===st.obra?' selected':''}>${esc(o.nombre)}</option>`).join('')}</select>` : '';
-  return `<header><div class="t"><div><img class="hd-logo" src="logo-blanco.png" alt="Pablo Dibar arquitectos" width="900" height="379"><h1>${esc(V?V.obra.nombre:'Mi obra')}</h1><small>${V&&V.obra.clientes?esc(V.obra.clientes):''}</small></div><div style="display:flex;gap:6px">${sel}<button data-a="salir">Salir</button></div></div></header>`
+  let sel = '';
+  if(st.obras.length>1){
+    const act = obrasActivas(), arc = obrasArch(), cur = st.obras.find(o=>o.id===st.obra), enArch = !!(cur && cur.archivada) || st.verArch;
+    sel = `<select id="os" aria-label="Obra">${act.map(o=>`<option value="${esc(o.id)}"${o.id===st.obra&&!enArch?' selected':''}>${esc(o.nombre)}</option>`).join('')}${arc.length?`<option value="__arch"${enArch?' selected':''}>📦 Archivadas</option>`:''}</select>`;
+    if(arc.length && enArch) sel += `<select id="osa" aria-label="Obra archivada">${cur&&cur.archivada?'':'<option value="" selected disabled>Elegí una obra</option>'}${arc.map(o=>`<option value="${esc(o.id)}"${o.id===st.obra?' selected':''}>${esc(o.nombre)}</option>`).join('')}</select>`;
+  }
+  return `<header><div class="t"><div><img class="hd-logo" src="logo-blanco.png" alt="Pablo Dibar arquitectos" width="900" height="379"><h1>${esc(V?V.obra.nombre:'Mi obra')}</h1><small>${V&&V.obra.clientes?esc(V.obra.clientes):''}</small></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${sel}<button data-a="salir">Salir</button></div></div></header>`
     + `<nav class="tabs">${TABS.filter(t=>t[0]!=='idx'||V).map(t=>`<button data-tab="${t[0]}" class="${st.tab===t[0]&&!st.rub?'on':''}">${t[1]}</button>`).join('')}${V?`<button class="srch-b" data-a="buscar" aria-label="Buscar rubro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.2 4.2a1 1 0 0 1-1.4 1.4l-4.2-4.2A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg></button>`:''}</nav>`;
 }
 function liveLine(V){
@@ -441,7 +451,7 @@ function render(){
   if(!st.loaded) body = `<p class="sep">Cargando tu obra…</p>`;
   else if(!st.obras.length) body = `<div class="card"><h2>Todavía no tenés una obra asignada</h2><p class="mut">Entraste como <b>${esc(st.user.email)}</b>. Si es un error, avisale al estudio para que agregue este mail a tu obra.</p></div>`;
   else if(!V) body = `<p class="sep">Cargando tu obra…</p>`;
-  else body = liveLine(V) + (st.rub ? '' : vTip()) + (st.rub ? vRubro(V) : ({resumen:vResumen,mdp:vMdp,caja:vCaja}[st.tab]||vResumen)(V));
+  else body = liveLine(V) + (V.obra && (V.obra.archivada===true||V.obra.archivada==='true') ? `<div class="fin"><b>Obra finalizada</b>${V.obra.fArch?`<span>el ${fd(V.obra.fArch)}</span>`:''}</div>` : '') + (st.rub ? '' : vTip()) + (st.rub ? vRubro(V) : ({resumen:vResumen,mdp:vMdp,caja:vCaja}[st.tab]||vResumen)(V));
   const y = window.scrollY, fq = document.activeElement && document.activeElement.id==="qr", sel = fq ? document.activeElement.selectionStart : 0;
   app.innerHTML = vHeader(V) + `<main class="${st.flash?'flash':''}">${body}</main>`;
   st.flash = false; window.scrollTo(0, y);
@@ -460,7 +470,11 @@ document.addEventListener('click', e => {
   else if(t.dataset.a==='tipok'){ try{ localStorage.setItem('dibar.tip','1'); }catch(_){} render(); }
   else if(t.dataset.a==='salir'){ salir(); }
 });
-document.addEventListener('change', e => { if(e.target.id==='os'){ st.obra=e.target.value; st.rub=''; st.vista=null; saveUi(); render(); cargarVista(); } });
+document.addEventListener('change', e => {
+  if(e.target.id==='os'){ if(e.target.value==='__arch'){ st.verArch=true; const a=obrasArch(); if(a.length===1){ st.obra=a[0].id; st.rub=''; st.vista=null; saveUi(); render(); cargarVista(); } else render(); return; }
+    st.verArch=false; st.obra=e.target.value; st.rub=''; st.vista=null; saveUi(); render(); cargarVista(); }
+  else if(e.target.id==='osa' && e.target.value){ st.obra=e.target.value; st.rub=''; st.vista=null; saveUi(); render(); cargarVista(); }
+});
 document.addEventListener('submit', e => { if(e.target.id==='lf'){ e.preventDefault(); const m=$('#lm').value.trim().toLowerCase(); if(m) login(m); } });
 
 { let m=''; try{ m=localStorage.getItem('dibar.mail')||''; }catch(_){} if(m){ st.user={email:m}; render(); chequear(); } else render(); }
