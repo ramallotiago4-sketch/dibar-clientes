@@ -24,7 +24,7 @@ header small{opacity:.8;font-size:13px;display:block;margin-top:2px}
 header button,header select{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:8px;padding:8px 10px;font:14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:40px}
 header select option{color:#111}
 .tabs{display:flex;gap:2px;overflow-x:auto;padding:8px 6px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
-.tabs button:first-child{margin-left:auto}.tabs button:last-child{margin-right:auto}
+.tabs>button:first-child{margin-left:auto}.tabs>button:last-child{margin-right:auto}
 .tabs button{flex:none;border:0;background:transparent;color:var(--mute);font:600 min(17px,4vw) system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:10px clamp(6px,1.6vw,14px);border-radius:10px;min-height:46px;cursor:pointer}
 .tabs button.on{background:var(--accs);color:var(--acc)}
 main{max-width:880px;margin:auto;padding:14px 12px 40px}
@@ -36,8 +36,14 @@ main{max-width:880px;margin:auto;padding:14px 12px 40px}
 .k small{color:var(--mute);font-size:13px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
 .card h2{font-size:17px;margin:0 0 10px}
-.srch-b{margin-left:auto;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;flex:none}.srch-b svg{width:20px;height:20px;fill:var(--mute)}
+.srch-b{width:42px;height:42px;align-self:center;margin-left:4px!important;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;flex:none}.srch-b svg{width:20px;height:20px;fill:var(--mute)}
 [hidden]{display:none!important}
+.t-gris{--tc:#9aa0aa}.t-celeste{--tc:#6fb3de}.t-azul{--tc:#5b7fdb}.t-verde{--tc:#4caf78}.t-naranja{--tc:#e0905a}.t-rosa{--tc:#d6668d}
+.card[class*="t-"],.k[class*="t-"]{background:color-mix(in srgb,var(--card) 86%,var(--tc) 14%);border-color:color-mix(in srgb,var(--line) 45%,var(--tc) 55%);border-left:4px solid var(--tc)}
+.card[class*="t-"] h2{color:color-mix(in srgb,var(--ink) 55%,var(--tc) 45%)}
+.card[class*="t-"] .row{border-bottom-color:color-mix(in srgb,var(--line) 70%,var(--tc) 30%)}
+.k[class*="t-"] span{color:color-mix(in srgb,var(--mute) 50%,var(--tc) 50%)}
+
 .pend{color:var(--mute);font-size:12.5px;font-style:italic;white-space:normal}
 .lnk{display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit}.lnk span{flex:1}.lnk b{display:block;font-size:16px}.lnk small{color:var(--mute);font-size:13px}.lnk svg{width:18px;height:18px;color:var(--mute);flex:none}.lnk:active{background:var(--accs)}
 .pdfk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;font:inherit;color:inherit;text-align:center;-webkit-tap-highlight-color:transparent}
@@ -315,7 +321,7 @@ const TABS = [['resumen','Resumen'],['mdp','Modificaciones'],['caja','Caja']];
 function vHeader(V){
   const sel = st.obras.length>1 ? `<select id="os" aria-label="Obra">${st.obras.map(o=>`<option value="${esc(o.id)}"${o.id===st.obra?' selected':''}>${esc(o.nombre)}</option>`).join('')}</select>` : '';
   return `<header><div class="t"><div><img class="hd-logo" src="logo-blanco.png" alt="Pablo Dibar arquitectos" width="900" height="379"><h1>${esc(V?V.obra.nombre:'Mi obra')}</h1><small>${V&&V.obra.clientes?esc(V.obra.clientes):''}</small></div><div style="display:flex;gap:6px">${sel}<button data-a="salir">Salir</button></div></div></header>`
-    + `<nav class="tabs">${TABS.filter(t=>t[0]!=='idx'||V).map(t=>`<button data-tab="${t[0]}" class="${st.tab===t[0]&&!st.rub?'on':''}">${t[1]}</button>`).join('')}</nav>`;
+    + `<nav class="tabs">${TABS.filter(t=>t[0]!=='idx'||V).map(t=>`<button data-tab="${t[0]}" class="${st.tab===t[0]&&!st.rub?'on':''}">${t[1]}</button>`).join('')}${V?`<button class="srch-b" data-a="buscar" aria-label="Buscar rubro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.2 4.2a1 1 0 0 1-1.4 1.4l-4.2-4.2A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg></button>`:''}</nav>`;
 }
 function liveLine(V){
   const t = V && V._ts ? new Date(V._ts) : null;
@@ -324,7 +330,7 @@ function liveLine(V){
 function vResumen(V){
   const K=V.kpi;
   let h = `<div class="kp"><div class="k"><span>Total presupuestado</span><b>${M(K.tot)}</b><small>${V.blue?'US$ '+f0(K.totUsd)+' al blue':''}</small></div><div class="k"><span>Pagado</span><b>${M(K.pag)}</b><small>${pc(K.pag/K.tot)} del total</small></div><div class="k"><span>Saldo por pagar</span><b class="${cl(K.sal)}">${M(K.sal)}</b><small>${pc(K.sal/K.tot)}</small></div><div class="k"><span>En caja hoy</span><b class="${cl(K.cajaArs)}">${M(K.cajaArs)}</b><small>${K.cajaUsd?M(K.cajaUsd,'USD'):'sin dólares'}</small></div></div>`;
-  h += `<div class="card"><div class="hd2"><h2>Rubros</h2><span>Tocá un rubro para ver el detalle</span><button class="srch-b" data-a="buscar" aria-label="Buscar rubro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.2 4.2a1 1 0 0 1-1.4 1.4l-4.2-4.2A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg></button></div>${V.rubros.map(rubRow).join('')}<div class="row"><div class="g"><b>TOTAL</b><small>Pagado ${M(K.pag)} · ${K.tot?Math.round(K.pag/K.tot*100):0}%</small></div><div class="r"><b>${M(K.tot)}</b><small>Saldo ${M(K.sal)}</small></div></div></div>`;
+  h += `<div class="card"><div class="hd2"><h2>Rubros</h2><span>Tocá un rubro para ver el detalle</span></div>${V.rubros.map(rubRow).join('')}<div class="row"><div class="g"><b>TOTAL</b><small>Pagado ${M(K.pag)} · ${K.tot?Math.round(K.pag/K.tot*100):0}%</small></div><div class="r"><b>${M(K.tot)}</b><small>Saldo ${M(K.sal)}</small></div></div></div>`;
   return h;
 }
 const qNorm = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
@@ -385,16 +391,16 @@ function vRubro(V){
   const x = V.rubros.find(r=>r.id===st.rub); if(!x) { st.rub=''; return vResumen(V); }
   const mon = x.cur, hu = x.hu;
   let h = `<button class="btn o" data-a="volver" style="margin-bottom:10px">← Volver</button>`;
-  h += `<div class="kp"><div class="k"><span>Total</span><b>${hu?M(x.totU,'USD'):M(x.tot)}</b>${x.cur==='USD'&&!hu?`<small>US$ ${f2(x.totU)}</small>`:''}</div><div class="k"><span>Pagado</span><b>${hu?M(x.pagU,'USD'):M(x.pag)}</b><small>${x.pct}%</small></div><div class="k"><span>Saldo</span><b class="${cl(hu?x.salU:x.sal)}">${hu?M(x.salU,'USD'):M(x.sal)}</b>${x.cur==='USD'&&!hu?`<small>US$ ${f2(x.salU)} al blue $ ${f0(V.blue)}</small>`:''}</div>${st.org?`<button type="button" class="k pdfk" data-a="estado" aria-label="Estado de cuenta en PDF"><i class="pdfc">${st.ecBusy?'…':'PDF'}</i><small>Estado de cuenta</small></button>`:''}</div>`;
-  h += `<div class="card"><h2>${esc(x.nombre)} ${x.tipo==='cac'?'<span class="chip cac">CAC</span>':x.tipo==='usd'?'<span class="chip usd">US$</span>':''}</h2>`;
+  h += `<div class="kp"><div class="k t-naranja"><span>Total</span><b>${hu?M(x.totU,'USD'):M(x.tot)}</b>${x.cur==='USD'&&!hu?`<small>US$ ${f2(x.totU)}</small>`:''}</div><div class="k t-verde"><span>Pagado</span><b>${hu?M(x.pagU,'USD'):M(x.pag)}</b><small>${x.pct}%</small></div><div class="k t-rosa"><span>Saldo</span><b class="${cl(hu?x.salU:x.sal)}">${hu?M(x.salU,'USD'):M(x.sal)}</b>${x.cur==='USD'&&!hu?`<small>US$ ${f2(x.salU)} al blue $ ${f0(V.blue)}</small>`:''}</div>${st.org?`<button type="button" class="k pdfk" data-a="estado" aria-label="Estado de cuenta en PDF"><i class="pdfc">${st.ecBusy?'…':'PDF'}</i><small>Estado de cuenta</small></button>`:''}</div>`;
+  h += `<div class="card t-gris"><h2>${esc(x.nombre)} ${x.tipo==='cac'?'<span class="chip cac">CAC</span>':x.tipo==='usd'?'<span class="chip usd">US$</span>':''}</h2>`;
   if(x.auto) h += `<p class="sep" style="margin:0">${String(x.auto.p).replace('.',',')}% ${x.auto.k==='adic'?'del total de adicionales de la obra':'del total de la obra'}${x.auto.fz?' · Congelado':' · se recalcula solo'}${esc(V.honNo||'')}</p>`;
   h += '</div>';
-  if(x.det.length) h += `<div class="card"><h2>Presupuesto</h2>${x.det.map(a=>`<div class="row"><div class="g">${itTxt(a,mon)||esc(x.nombre)}<small>${a.f?fd(a.f):''}</small></div><div class="r">${M(a.m,mon)}${a.pg!=null?`<small>${a.pg>=a.m-0.5?'pagado':'saldo '+M(a.m-a.pg,mon)}</small>`:''}</div></div>`).join('')}</div>`;
-  else if(!x.auto && x.base) h += `<div class="card"><h2>Presupuesto</h2><div class="row"><div class="g">Presupuesto inicial</div><div class="r">${M(x.base,mon)}</div></div></div>`;
-  if(x.ad.length) h += `<div class="card"><h2>${x.auto?'Ajustes':'Adicionales'}</h2>${x.ad.map(a=>`<div class="row"><div class="g">${itTxt(a,mon)||'Adicional'}<small>${a.f?fd(a.f):''}</small></div><div class="r${a.m<0?' pos':''}">${M(a.m,mon)}</div></div>`).join('')}</div>`;
-  if(x.quit.length) h += `<div class="card"><h2>Trabajos quitados</h2>${x.quit.map(a=>`<div class="row"><div class="g">${esc(a.d)} <span class="mut">— se quita, no se hace</span><small>${a.f?fd(a.f):''}</small></div><div class="r pos">−${M(Math.abs(a.m),mon)}</div></div>`).join('')}</div>`;
-  if(x.aj.length) h += `<div class="card"><h2>Ajustes por índice CAC</h2>${x.aj.map(a=>`<div class="row"><div class="g">CAC ${fm(a.mes)} (${String(a.pct).replace('.',',')}%)<small>sobre ${M(a.base||0)}</small></div><div class="r">${M(a.monto)}</div></div>`).join('')}</div>`;
-  h += `<div class="card"><h2>Pagos</h2>${x.pagos.length ? x.pagos.map(p=>`<div class="row"><div class="g">${fd(p.f)}${p.k==='dir'?' · <span class="mut">Transferencia directa</span>':''}<small>${p.rec?'Recibo '+esc(p.rec):''}${p.tc?(p.rec?' · ':'')+'TC '+f0(p.tc):''}</small></div><div class="r">${M(p.m,p.mon)}</div></div>`).join('') : '<p class="sep">Sin pagos todavía.</p>'}</div>`;
+  if(x.det.length) h += `<div class="card t-celeste"><h2>Presupuesto</h2>${x.det.map(a=>`<div class="row"><div class="g">${itTxt(a,mon)||esc(x.nombre)}<small>${a.f?fd(a.f):''}</small></div><div class="r">${M(a.m,mon)}${a.pg!=null?`<small>${a.pg>=a.m-0.5?'pagado':'saldo '+M(a.m-a.pg,mon)}</small>`:''}</div></div>`).join('')}</div>`;
+  else if(!x.auto && x.base) h += `<div class="card t-celeste"><h2>Presupuesto</h2><div class="row"><div class="g">Presupuesto inicial</div><div class="r">${M(x.base,mon)}</div></div></div>`;
+  if(x.ad.length) h += `<div class="card t-azul"><h2>${x.auto?'Ajustes':'Adicionales'}</h2>${x.ad.map(a=>`<div class="row"><div class="g">${itTxt(a,mon)||'Adicional'}<small>${a.f?fd(a.f):''}</small></div><div class="r${a.m<0?' pos':''}">${M(a.m,mon)}</div></div>`).join('')}</div>`;
+  if(x.quit.length) h += `<div class="card t-azul"><h2>Trabajos quitados</h2>${x.quit.map(a=>`<div class="row"><div class="g">${esc(a.d)} <span class="mut">— se quita, no se hace</span><small>${a.f?fd(a.f):''}</small></div><div class="r pos">−${M(Math.abs(a.m),mon)}</div></div>`).join('')}</div>`;
+  if(x.aj.length) h += `<div class="card t-azul"><h2>Ajustes por índice CAC</h2>${x.aj.map(a=>`<div class="row"><div class="g">CAC ${fm(a.mes)} (${String(a.pct).replace('.',',')}%)<small>sobre ${M(a.base||0)}</small></div><div class="r">${M(a.monto)}</div></div>`).join('')}</div>`;
+  h += `<div class="card t-verde"><h2>Pagos</h2>${x.pagos.length ? x.pagos.map(p=>`<div class="row"><div class="g">${fd(p.f)}${p.k==='dir'?' · <span class="mut">Transferencia directa</span>':''}<small>${p.rec?'Recibo '+esc(p.rec):''}${p.tc?(p.rec?' · ':'')+'TC '+f0(p.tc):''}</small></div><div class="r">${M(p.m,p.mon)}</div></div>`).join('') : '<p class="sep">Sin pagos todavía.</p>'}</div>`;
   return h;
 }
 function vMdp(V){
