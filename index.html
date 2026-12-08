@@ -38,6 +38,8 @@ main{max-width:880px;margin:auto;padding:14px 12px 40px}
 .card h2{font-size:17px;margin:0 0 10px}
 .srch-b{width:42px;height:42px;min-height:0!important;padding:0!important;border-radius:50%!important;align-self:center;margin-left:6px!important;background:rgba(142,142,147,.24)!important;border:0!important;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;flex:none}.srch-b svg{width:20px;height:20px;fill:var(--ink);opacity:.8}.srch-b:active{background:rgba(142,142,147,.38)!important}
 [hidden]{display:none!important}
+.kl{cursor:pointer;-webkit-tap-highlight-color:transparent}.kl:active{transform:scale(.98)}.kl-v{float:right;font-style:normal;font-size:12px;opacity:.85}
+#pagos{scroll-margin-top:76px}
 .fin{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;background:color-mix(in srgb,var(--card) 82%,#e0a23a 18%);border:1px solid color-mix(in srgb,var(--line) 40%,#e0a23a 60%);border-left:4px solid #e0a23a;border-radius:12px;padding:12px 14px;margin:0 0 12px}.fin b{font-size:16px}.fin span{color:var(--mute);font-size:14px}
 #osa{margin-left:6px}
 .t-gris{--tc:#9aa0aa}.t-celeste{--tc:#6fb3de}.t-azul{--tc:#5b7fdb}.t-verde{--tc:#4caf78}.t-naranja{--tc:#e0905a}.t-rosa{--tc:#d6668d}
@@ -404,13 +406,13 @@ function vRubro(V){
   h += `<div class="card t-gris"><h2>${esc(x.nombre)} ${x.tipo==='cac'?'<span class="chip cac">CAC</span>':x.tipo==='usd'?'<span class="chip usd">US$</span>':''}</h2>`;
   if(x.auto) h += `<p class="sep" style="margin:0">${String(x.auto.p).replace('.',',')}% ${x.auto.k==='adic'?'del total de adicionales de la obra':'del total de la obra'}${x.auto.fz?' · Congelado':' · se recalcula solo'}${esc(V.honNo||'')}</p>`;
   h += '</div>';
-  h += `<div class="kp"><div class="k t-naranja"><span>Total</span><b>${hu?M(x.totU,'USD'):M(x.tot)}</b>${x.cur==='USD'&&!hu?`<small>US$ ${f2(x.totU)}</small>`:''}</div><div class="k t-verde"><span>Pagado</span><b>${hu?M(x.pagU,'USD'):M(x.pag)}</b><small>${x.pct}%</small></div><div class="k t-rosa"><span>Saldo</span><b class="${cl(hu?x.salU:x.sal)}">${hu?M(x.salU,'USD'):M(x.sal)}</b>${x.cur==='USD'&&!hu?`<small>US$ ${f2(x.salU)} al blue $ ${f0(V.blue)}</small>`:''}</div>${st.org?`<button type="button" class="k pdfk" data-a="estado" aria-label="Estado de cuenta en PDF"><i class="pdfc">${st.ecBusy?'…':'PDF'}</i><small>Estado de cuenta</small></button>`:''}</div>`;
+  h += `<div class="kp"><div class="k t-naranja"><span>Total</span><b>${hu?M(x.totU,'USD'):M(x.tot)}</b>${x.cur==='USD'&&!hu?`<small>US$ ${f2(x.totU)}</small>`:''}</div><div class="k t-verde kl" data-a="irpagos" role="button" tabindex="0" aria-label="Ver pagos"><span>Pagado <i class="kl-v">Ver pagos ›</i></span><b>${hu?M(x.pagU,'USD'):M(x.pag)}</b><small>${x.pct}%</small></div><div class="k t-rosa"><span>Saldo</span><b class="${cl(hu?x.salU:x.sal)}">${hu?M(x.salU,'USD'):M(x.sal)}</b>${x.cur==='USD'&&!hu?`<small>US$ ${f2(x.salU)} al blue $ ${f0(V.blue)}</small>`:''}</div>${st.org?`<button type="button" class="k pdfk" data-a="estado" aria-label="Estado de cuenta en PDF"><i class="pdfc">${st.ecBusy?'…':'PDF'}</i><small>Estado de cuenta</small></button>`:''}</div>`;
   if(x.det.length) h += `<div class="card t-celeste"><h2>Presupuesto</h2>${x.det.map(a=>`<div class="row"><div class="g">${itTxt(a,mon)||esc(x.nombre)}<small>${a.f?fd(a.f):''}</small></div><div class="r">${M(a.m,mon)}${a.pg!=null?`<small>${a.pg>=a.m-0.5?'pagado':'saldo '+M(a.m-a.pg,mon)}</small>`:''}</div></div>`).join('')}</div>`;
   else if(!x.auto && x.base) h += `<div class="card t-celeste"><h2>Presupuesto</h2><div class="row"><div class="g">Presupuesto inicial</div><div class="r">${M(x.base,mon)}</div></div></div>`;
   if(x.ad.length) h += `<div class="card t-azul"><h2>${x.auto?'Ajustes':'Adicionales'}</h2>${x.ad.map(a=>`<div class="row"><div class="g">${itTxt(a,mon)||'Adicional'}<small>${a.f?fd(a.f):''}</small></div><div class="r${a.m<0?' pos':''}">${M(a.m,mon)}</div></div>`).join('')}</div>`;
   if(x.quit.length) h += `<div class="card t-azul"><h2>Trabajos quitados</h2>${x.quit.map(a=>`<div class="row"><div class="g">${esc(a.d)} <span class="mut">— se quita, no se hace</span><small>${a.f?fd(a.f):''}</small></div><div class="r pos">−${M(Math.abs(a.m),mon)}</div></div>`).join('')}</div>`;
   if(x.aj.length) h += `<div class="card t-azul"><h2>Ajustes por índice CAC</h2>${x.aj.map(a=>`<div class="row"><div class="g">CAC ${fm(a.mes)} (${String(a.pct).replace('.',',')}%)<small>sobre ${M(a.base||0)}</small></div><div class="r">${M(a.monto)}</div></div>`).join('')}</div>`;
-  h += `<div class="card t-verde"><h2>Pagos</h2>${x.pagos.length ? x.pagos.map(p=>`<div class="row"><div class="g">${fd(p.f)}${p.k==='dir'?' · <span class="mut">Transferencia directa</span>':''}<small>${p.rec?'Recibo '+esc(p.rec):''}${p.tc?(p.rec?' · ':'')+'TC '+f0(p.tc):''}</small></div><div class="r">${M(p.m,p.mon)}</div></div>`).join('') : '<p class="sep">Sin pagos todavía.</p>'}</div>`;
+  h += `<div class="card t-verde" id="pagos"><h2>Pagos</h2>${x.pagos.length ? x.pagos.map(p=>`<div class="row"><div class="g">${fd(p.f)}${p.k==='dir'?' · <span class="mut">Transferencia directa</span>':''}<small>${p.rec?'Recibo '+esc(p.rec):''}${p.tc?(p.rec?' · ':'')+'TC '+f0(p.tc):''}</small></div><div class="r">${M(p.m,p.mon)}</div></div>`).join('') : '<p class="sep">Sin pagos todavía.</p>'}</div>`;
   return h;
 }
 function vMdp(V){
@@ -463,6 +465,7 @@ document.addEventListener('click', e => {
   else if(t.dataset.rub){ st.rub=t.dataset.rub; render(); window.scrollTo(0,0); }
   else if(t.dataset.cm){ st.cm=t.dataset.cm; render(); }
   else if(t.dataset.a==='buscar'){ abrirBuscador(); }
+  else if(t.dataset.a==='irpagos'){ const p=$('#pagos'); if(p){ p.scrollIntoView({behavior:'smooth',block:'start'}); p.classList.remove('flash'); void p.offsetWidth; p.classList.add('flash'); } }
   else if(t.dataset.a==='veridx'){ st.verIdx=true; render(); window.scrollTo(0,0); }
   else if(t.dataset.a==='cerraridx'){ st.verIdx=false; render(); window.scrollTo(0,0); }
   else if(t.dataset.a==='estado'){ abrirEstado(); }
