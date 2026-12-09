@@ -39,6 +39,7 @@ main{max-width:880px;margin:auto;padding:14px 12px 40px}
 .srch-b{width:42px;height:42px;min-height:0!important;padding:0!important;border-radius:50%!important;align-self:center;margin-left:6px!important;background:rgba(142,142,147,.24)!important;border:0!important;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;flex:none}.srch-b svg{width:20px;height:20px;fill:var(--ink);opacity:.8}.srch-b:active{background:rgba(142,142,147,.38)!important}
 [hidden]{display:none!important}
 .hd1{flex-wrap:nowrap!important;align-items:center!important}.hd1 h2{flex:none}.hd1 span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px!important}.hd1 .fsal{flex:none}
+.r .salp{display:block;width:fit-content;margin:6px 0 0 auto;padding:3px 10px;border-radius:999px;background:#fff;color:#111;font-size:13.5px;font-weight:700;white-space:nowrap}
 .fsal{margin-left:auto;padding:6px 11px!important;font-size:12.5px!important;border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;padding:7px 12px;min-height:36px;font:600 13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
 .fsal.on{background:color-mix(in srgb,var(--card) 80%,#d6668d 20%);border-color:#d6668d;color:var(--ink)}
 .kl{cursor:pointer;-webkit-tap-highlight-color:transparent}.kl:active{transform:scale(.98)}.kl-v{float:right;font-style:normal;font-size:12px;opacity:.85}
@@ -393,7 +394,7 @@ function rubRow(x){
   const hu=x.hu, tot=hu?M(x.totU,'USD'):M(x.tot), sal=hu?M(x.salU,'USD'):M(x.sal), pag=hu?M(x.pagU,'USD'):M(x.pag);
   const chip = x.tipo==='cac'?'<span class="chip cac">CAC</span>':x.tipo==='usd'?'<span class="chip usd">US$</span>':'';
   const ad = x.adic ? ` · Adicionales ${hu?M(x.adic,'USD'):M(x.adic)}` : '';
-  return `<div class="row click" data-rub="${esc(x.id)}"><div class="g"><b>${esc(x.nombre)}</b> ${chip}<small>Pagado ${pag} · ${x.pct}%${ad}</small><div class="bar"><i style="width:${Math.max(0,Math.min(100,x.pct))}%"></i></div></div><div class="r">${tot}<small class="${cl(hu?x.salU:x.sal)}">Saldo ${sal}</small></div></div>`;
+  return `<div class="row click" data-rub="${esc(x.id)}"><div class="g"><b>${esc(x.nombre)}</b> ${chip}<small>Pagado ${pag} · ${x.pct}%${ad}</small><div class="bar"><i style="width:${Math.max(0,Math.min(100,x.pct))}%"></i></div></div><div class="r">${tot}<span class="salp">Saldo ${sal}</span></div></div>`;
 }
 function itTxt(a,mon){
   let t = esc(a.d||'');
