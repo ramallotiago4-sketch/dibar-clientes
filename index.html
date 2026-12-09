@@ -39,7 +39,13 @@ main{max-width:880px;margin:auto;padding:14px 12px 40px}
 .srch-b{width:42px;height:42px;min-height:0!important;padding:0!important;border-radius:50%!important;align-self:center;margin-left:6px!important;background:rgba(142,142,147,.24)!important;border:0!important;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;flex:none}.srch-b svg{width:20px;height:20px;fill:var(--ink);opacity:.8}.srch-b:active{background:rgba(142,142,147,.38)!important}
 [hidden]{display:none!important}
 .hd1{flex-wrap:nowrap!important;align-items:center!important}.hd1 h2{flex:none}.hd1 span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px!important}.hd1 .fsal{flex:none}
-.r .salp{display:block;width:fit-content;margin:6px 0 0 auto;padding:3px 10px;border-radius:999px;background:#fff;color:#111;font-size:13.5px;font-weight:700;white-space:nowrap}
+.row.rb{display:block}.rbn{display:block;font-size:16px;margin-bottom:9px}
+.rbg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.rbp{border:1.5px solid;border-radius:14px;padding:5px 3px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+.rbp small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.3px;text-transform:uppercase;opacity:.85}
+.rbp b{font-size:12.5px;letter-spacing:-.2px}
+.rbp.t{border-color:#5b8def;color:#8fb3ff}.rbp.pg{border-color:#3fb26b;color:#7fd8a0}.rbp.s{border-color:#e5534b;color:#ff8f88}.rbp.s0{border-color:#3a3a3c;color:#8e8e93}
+.kdesg{display:block;margin-top:6px;padding-top:6px;border-top:1px solid color-mix(in srgb,currentColor 20%,transparent);font-size:11.5px;line-height:1.55;opacity:.9}.kdesg span{display:flex;justify-content:space-between;gap:6px;white-space:nowrap}.kdesg em{font-style:normal;opacity:.8}.kdesg i{font-style:normal;font-variant-numeric:tabular-nums}
 .fsal{margin-left:auto;padding:6px 11px!important;font-size:12.5px!important;border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;padding:7px 12px;min-height:36px;font:600 13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
 .fsal.on{background:color-mix(in srgb,var(--card) 80%,#d6668d 20%);border-color:#d6668d;color:var(--ink)}
 .kl{cursor:pointer;-webkit-tap-highlight-color:transparent}.kl:active{transform:scale(.98)}.kl-v{float:right;font-style:normal;font-size:12px;opacity:.85}
@@ -391,10 +397,9 @@ function cerrarBuscador(sinVolver){ const m=$('#qm'); if(!m) return; if(m._off) 
   const y=m._y||0; m.remove(); document.body.style.cssText=''; const app=$('#app'); if(app) app.inert=false; if(!sinVolver) window.scrollTo(0,y); }
 const conSaldo = V => V.rubros.filter(x => x.hu ? (+x.salU||0) > 0.005 : (+x.sal||0) > 0.5);
 function rubRow(x){
-  const hu=x.hu, tot=hu?M(x.totU,'USD'):M(x.tot), sal=hu?M(x.salU,'USD'):M(x.sal), pag=hu?M(x.pagU,'USD'):M(x.pag);
-  const chip = x.tipo==='cac'?'<span class="chip cac">CAC</span>':x.tipo==='usd'?'<span class="chip usd">US$</span>':'';
-  const ad = x.adic ? ` · Adicionales ${hu?M(x.adic,'USD'):M(x.adic)}` : '';
-  return `<div class="row click" data-rub="${esc(x.id)}"><div class="g"><b>${esc(x.nombre)}</b> ${chip}<small>Pagado ${pag} · ${x.pct}%${ad}</small><div class="bar"><i style="width:${Math.max(0,Math.min(100,x.pct))}%"></i></div></div><div class="r">${tot}<span class="salp">Saldo ${sal}</span></div></div>`;
+  const hu=x.hu, mo=hu?'USD':'ARS', tot=hu?x.totU:x.tot, sal=hu?x.salU:x.sal, pag=hu?x.pagU:x.pag;
+  const s0 = hu ? !((+sal||0)>0.005) : !((+sal||0)>0.5);
+  return `<div class="row click rb" data-rub="${esc(x.id)}"><b class="rbn">${esc(x.nombre)}</b><div class="rbg"><div class="rbp t"><small>Total</small><b>${M(tot,mo)}</b></div><div class="rbp pg"><small>Pagado</small><b>${M(pag,mo)}</b></div><div class="rbp ${s0?'s0':'s'}"><small>Saldo</small><b>${s0?M(0,mo):M(sal,mo)}</b></div></div></div>`;
 }
 function itTxt(a,mon){
   let t = esc(a.d||'');
@@ -404,6 +409,19 @@ function itTxt(a,mon){
   if(a.nh) t += ' <span class="mut">(no afecta honorarios)</span>';
   return t;
 }
+function desg(x){
+  if(x.auto) return '';
+  const ini = (x.det&&x.det.length) ? x.det.reduce((s,d)=>s+(+d.m||0),0) : (+x.base||0);
+  if(!ini) return '';
+  const u = x.cur==='USD', mo=u?'USD':'ARS', tot=u?(+x.totU||0):(+x.tot||0);
+  const cac = u?0:(x.aj||[]).reduce((s,a)=>s+(+a.monto||0),0);
+  const ad = tot-ini-cac, ok=v=>Math.abs(v)>(u?0.005:0.5);
+  const L=(k,v)=>`<span><em>${k}</em><i>${v}</i></span>`;
+  let t = L('Inicial',M(ini,mo));
+  if(ok(ad)) t += L(ad<0?'Quitados':'Adicionales', ad<0?'−'+M(-ad,mo):M(ad,mo));
+  if(ok(cac)) t += L('Ajuste CAC',M(cac,mo));
+  return `<small class="kdesg">${t}</small>`;
+}
 function vRubro(V){
   const x = V.rubros.find(r=>r.id===st.rub); if(!x) { st.rub=''; return vResumen(V); }
   const mon = x.cur, hu = x.hu;
@@ -411,7 +429,7 @@ function vRubro(V){
   h += `<div class="card t-gris"><h2>${esc(x.nombre)} ${x.tipo==='cac'?'<span class="chip cac">CAC</span>':x.tipo==='usd'?'<span class="chip usd">US$</span>':''}</h2>`;
   if(x.auto) h += `<p class="sep" style="margin:0">${String(x.auto.p).replace('.',',')}% ${x.auto.k==='adic'?'del total de adicionales de la obra':'del total de la obra'}${x.auto.fz?' · Congelado':' · se recalcula solo'}${esc(V.honNo||'')}</p>`;
   h += '</div>';
-  h += `<div class="kp"><div class="k t-naranja"><span>Total</span><b>${hu?M(x.totU,'USD'):M(x.tot)}</b>${x.cur==='USD'&&!hu?`<small>US$ ${f2(x.totU)}</small>`:''}</div><div class="k t-verde kl" data-a="irpagos" role="button" tabindex="0" aria-label="Ver pagos"><span>Pagado <i class="kl-v">Ver pagos ›</i></span><b>${hu?M(x.pagU,'USD'):M(x.pag)}</b><small>${x.pct}%</small></div><div class="k t-rosa"><span>Saldo</span><b class="${cl(hu?x.salU:x.sal)}">${hu?M(x.salU,'USD'):M(x.sal)}</b>${x.cur==='USD'&&!hu?`<small>US$ ${f2(x.salU)} al blue $ ${f0(V.blue)}</small>`:''}</div>${st.org?`<button type="button" class="k pdfk" data-a="estado" aria-label="Estado de cuenta en PDF"><i class="pdfc">${st.ecBusy?'…':'PDF'}</i><small>Estado de cuenta</small></button>`:''}</div>`;
+  h += `<div class="kp"><div class="k t-naranja"><span>Total</span><b>${hu?M(x.totU,'USD'):M(x.tot)}</b>${x.cur==='USD'&&!hu?`<small>US$ ${f2(x.totU)}</small>`:''}${desg(x)}</div><div class="k t-verde kl" data-a="irpagos" role="button" tabindex="0" aria-label="Ver pagos"><span>Pagado <i class="kl-v">Ver pagos ›</i></span><b>${hu?M(x.pagU,'USD'):M(x.pag)}</b><small>${x.pct}%</small></div><div class="k t-rosa"><span>Saldo</span><b class="${cl(hu?x.salU:x.sal)}">${hu?M(x.salU,'USD'):M(x.sal)}</b>${x.cur==='USD'&&!hu?`<small>US$ ${f2(x.salU)} al blue $ ${f0(V.blue)}</small>`:''}</div>${st.org?`<button type="button" class="k pdfk" data-a="estado" aria-label="Estado de cuenta en PDF"><i class="pdfc">${st.ecBusy?'…':'PDF'}</i><small>Estado de cuenta</small></button>`:''}</div>`;
   if(x.det.length) h += `<div class="card t-celeste"><h2>Presupuesto</h2>${x.det.map(a=>`<div class="row"><div class="g">${itTxt(a,mon)||esc(x.nombre)}<small>${a.f?fd(a.f):''}</small></div><div class="r">${M(a.m,mon)}${a.pg!=null?`<small>${a.pg>=a.m-0.5?'pagado':'saldo '+M(a.m-a.pg,mon)}</small>`:''}</div></div>`).join('')}</div>`;
   else if(!x.auto && x.base) h += `<div class="card t-celeste"><h2>Presupuesto</h2><div class="row"><div class="g">Presupuesto inicial</div><div class="r">${M(x.base,mon)}</div></div></div>`;
   if(x.ad.length) h += `<div class="card t-azul"><h2>${x.auto?'Ajustes':'Adicionales'}</h2>${x.ad.map(a=>`<div class="row"><div class="g">${itTxt(a,mon)||'Adicional'}<small>${a.f?fd(a.f):''}</small></div><div class="r${a.m<0?' pos':''}">${M(a.m,mon)}</div></div>`).join('')}</div>`;
