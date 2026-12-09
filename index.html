@@ -38,7 +38,7 @@ main{max-width:880px;margin:auto;padding:14px 12px 40px}
 .card h2{font-size:17px;margin:0 0 10px}
 .srch-b{width:42px;height:42px;min-height:0!important;padding:0!important;border-radius:50%!important;align-self:center;margin-left:6px!important;background:rgba(142,142,147,.24)!important;border:0!important;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;flex:none}.srch-b svg{width:20px;height:20px;fill:var(--ink);opacity:.8}.srch-b:active{background:rgba(142,142,147,.38)!important}
 [hidden]{display:none!important}
-.hd1{flex-wrap:nowrap!important;align-items:center!important}.hd1 h2{flex:none}.hd1 span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px!important}.hd1 .fsal{flex:none}
+.hd1{flex-wrap:nowrap!important;align-items:center!important}.hd1 h2{flex:none}.hd1 span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px!important}.hd1 .fsal{flex:none;line-height:1.15;text-align:center;border-radius:14px!important;padding:5px 11px!important;font-size:12px!important}
 .row.rb{display:block}.rbn{display:block;font-size:16px;margin-bottom:9px}
 .rbg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .rbp{border:1.5px solid;border-radius:14px;padding:5px 3px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
@@ -352,7 +352,7 @@ function liveLine(V){
 function vResumen(V){
   const K=V.kpi;
   let h = `<div class="kp"><div class="k"><span>Total presupuestado</span><b>${M(K.tot)}</b><small>${V.blue?'US$ '+f0(K.totUsd)+' al blue':''}</small></div><div class="k"><span>Pagado</span><b>${M(K.pag)}</b><small>${pc(K.pag/K.tot)} del total</small></div><div class="k"><span>Saldo por pagar</span><b class="${cl(K.sal)}">${M(K.sal)}</b><small>${pc(K.sal/K.tot)}</small></div><div class="k"><span>En caja hoy</span><b class="${cl(K.cajaArs)}">${M(K.cajaArs)}</b><small>${K.cajaUsd?M(K.cajaUsd,'USD'):'sin dólares'}</small></div></div>`;
-  h += `<div class="card"><div class="hd2 hd1"><h2>Rubros</h2><span>Tocá uno para ver el detalle</span><button type="button" class="fsal${st.soloSaldo?' on':''}" data-a="soloSaldo" aria-pressed="${st.soloSaldo?'true':'false'}">${st.soloSaldo?'✓ ':''}Con saldo${st.soloSaldo?` · ${conSaldo(V).length}`:''}</button></div>${(st.soloSaldo?conSaldo(V):V.rubros).map(rubRow).join('')}${st.soloSaldo&&!conSaldo(V).length?'<p class="sep">No hay rubros con saldo pendiente.</p>':''}<div class="row"><div class="g"><b>TOTAL</b><small>Pagado ${M(K.pag)} · ${K.tot?Math.round(K.pag/K.tot*100):0}%</small></div><div class="r"><b>${M(K.tot)}</b><small>Saldo ${M(K.sal)}</small></div></div></div>`;
+  h += `<div class="card"><div class="hd2 hd1"><h2>Rubros</h2><span>Tocá uno para ver el detalle</span><button type="button" class="fsal${st.soloSaldo?' on':''}" data-a="soloSaldo" aria-pressed="${st.soloSaldo?'true':'false'}">${st.soloSaldo?'✓ ':''}Filtrar<br>con saldo${st.soloSaldo?` · ${conSaldo(V).length}`:''}</button></div>${(st.soloSaldo?conSaldo(V):V.rubros).map(rubRow).join('')}${st.soloSaldo&&!conSaldo(V).length?'<p class="sep">No hay rubros con saldo pendiente.</p>':''}<div class="row"><div class="g"><b>TOTAL</b><small>Pagado ${M(K.pag)} · ${K.tot?Math.round(K.pag/K.tot*100):0}%</small></div><div class="r"><b>${M(K.tot)}</b><small>Saldo ${M(K.sal)}</small></div></div></div>`;
   return h;
 }
 const qNorm = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
